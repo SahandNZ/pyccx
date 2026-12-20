@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ['3.12']
+        python: ['3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,7 +17,7 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: ruff check pyccx tests examples
       - run: ruff format --check pyccx tests examples
-      - run: pytest --cov=pyccx
+      - run: pytest --cov=pyccx --cov-branch
       - run: python -m build
       - run: |
           python -m venv /tmp/wheel-check

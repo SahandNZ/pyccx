@@ -6,17 +6,13 @@ data
 # Python environments
 **/env/
 **/venv/
-
 # Pycharm
 **/.idea/
 **/__pycache__/
-
 # Python packages
 **/dist
-
 # jupyter lab
 **/.ipynb_checkpoints/
-
 .venv/
 .pytest_cache/
 .ruff_cache/
@@ -24,11 +20,6 @@ data
 htmlcov/
 .env
 *.egg-info/
-
-.venv/
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-.env
-*.egg-info/
+.env.*
+!.env.example
+config.local.json
