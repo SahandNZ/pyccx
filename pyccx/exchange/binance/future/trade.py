@@ -219,3 +219,29 @@ class BinanceFutureTrade(Trade):
                 "Multiple open positions; explicit position side required"
             )
         return positions[0] if positions else None
+
+    def set_hedge_mode(self, hedge_mode):
+        if hedge_mode not in (1, 2):
+            raise ValueError("Invalid position mode")
+        self._https.post(
+            "/fapi/v1/positionSide/dual",
+            {
+                "dualSidePosition": "true" if hedge_mode == 2 else "false",
+            },
+            sign=True,
+        )
+        return hedge_mode
+
+    @symbol_decorator
+    def set_margin_mode(self, symbol, margin_mode):
+        modes = {"isolated": "ISOLATED", "crossed": "CROSSED"}
+        if margin_mode not in modes:
+            raise ValueError("Invalid margin mode")
+        self._https.post(
+            "/fapi/v1/marginType", {"symbol": symbol, "marginType": modes[margin_mode]}, sign=True
+        )
+        return margin_mode
+
+    @symbol_decorator
+    def cancel_all_algo_orders(self, symbol):
+        return self._https.delete("/fapi/v1/algoOpenOrders", {"symbol": symbol}, sign=True)

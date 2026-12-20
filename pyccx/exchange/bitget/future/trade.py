@@ -313,3 +313,37 @@ class BitgetFutureTrade(Trade):
         if len(positions) > 1:
             raise UnsupportedOperationError("Multiple positions; use get_open_positions")
         return positions[0] if positions else None
+
+    def set_margin_mode(self, symbol, margin_mode):
+        if margin_mode not in ("isolated", "crossed"):
+            raise ValueError("Invalid margin mode")
+        result = self._https.post(
+            "/api/v2/mix/account/set-margin-mode",
+            {
+                "symbol": symbol.replace("-", ""),
+                "productType": "USDT-FUTURES",
+                "marginCoin": "USDT",
+                "marginMode": margin_mode,
+            },
+            sign=True,
+        )
+        return result["marginMode"]
+
+    def get_plan_orders(self, symbol, *, history=False, plan_type="normal_plan", cursor=None):
+        """Return a raw conditional-order page, including its pagination cursor."""
+        if plan_type not in ("normal_plan", "track_plan", "profit_loss"):
+            raise ValueError("Invalid plan type")
+        params = {
+            "symbol": symbol.replace("-", ""),
+            "productType": "USDT-FUTURES",
+            "planType": plan_type,
+            "limit": "100",
+        }
+        if cursor:
+            params["idLessThan"] = cursor
+        endpoint = (
+            "/api/v2/mix/order/orders-plan-history"
+            if history
+            else "/api/v2/mix/order/orders-plan-pending"
+        )
+        return self._https.get(endpoint, params, sign=True)

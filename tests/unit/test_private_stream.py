@@ -72,3 +72,23 @@ def test_binance_api_key_only():
         call = exchange._https.session.request.call_args
         assert call.kwargs["headers"] == {"X-MBX-APIKEY": "dummy"}
         assert call.kwargs["timeout"] == (5, 30)
+
+
+@pytest.mark.parametrize("name", ["bitget", "binance"])
+def test_margin_mode_contract(name):
+    with Exchange(name) as exchange:
+        exchange._https.post = Mock(return_value={"marginMode": "isolated"})
+        trade = exchange.future.trade
+        assert trade.set_margin_mode("BTC-USDT", "isolated") == "isolated"
+        assert exchange._https.post.call_args.args[1]["symbol"] == "BTCUSDT"
+        assert trade.set_hedge_mode(2) == 2
+        with pytest.raises(ValueError):
+            trade.set_margin_mode("BTC-USDT", "unknown")
+
+
+def test_bitget_plan_page():
+    with Exchange("bitget") as exchange:
+        exchange._https.get = Mock(return_value={"entrustedList": [], "endId": "cursor"})
+        result = exchange.future.trade.get_plan_orders("BTC-USDT", history=True, cursor="previous")
+        assert result["endId"] == "cursor"
+        assert exchange._https.get.call_args.args[1]["idLessThan"] == "previous"
