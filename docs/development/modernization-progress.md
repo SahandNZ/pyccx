@@ -18,6 +18,6 @@ unbounded WebSocket workers, no HTTP timeouts, empty README.
 | Documentation and portfolio | Implemented |
 | License | Blocked by owner decision |
 
-49 tests passed, 83.63% line and 60.59% branch coverage; lint and formatting passed locally.
+50 tests passed, 84.12% line and 61.47% branch coverage; lint and formatting passed locally.
 Further contract and concurrency coverage is needed before comprehensive
 acceptance. No live account operations performed.

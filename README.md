@@ -90,8 +90,7 @@ python -m build
 ```
 
 Default tests use mocked transports and synthetic values. The CI workflow runs
-local-equivalent checks. The legacy examples directory includes historical
-examples whose private operations may be unavailable.
+local-equivalent checks. Examples cover public data, mocked trading, CSV and offline scheduling. See the [getting started guide](docs/guides/getting-started.md).
 
 ## Security and licensing
 
