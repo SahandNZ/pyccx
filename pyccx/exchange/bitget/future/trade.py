@@ -202,7 +202,61 @@ class BitgetFutureTrade(Trade):
         )
         return not bool(result["failureList"])
 
-    set_stop_market_order = _unsupported
+    def set_stop_market_order(
+        self,
+        symbol,
+        side,
+        volume,
+        stop_price,
+        *,
+        margin_mode=None,
+        trigger_type="fill_price",
+        client_oid=None,
+        reduce_only=False,
+    ):
+        if margin_mode not in ("isolated", "crossed"):
+            raise ValueError("Explicit margin_mode required")
+        if side not in (OrderSide.BUY, OrderSide.SELL) or trigger_type not in (
+            "fill_price",
+            "mark_price",
+        ):
+            raise ValueError("Invalid side or trigger type")
+        quantity, trigger = Decimal(str(volume)), Decimal(str(stop_price))
+        if any(not value.is_finite() or value <= 0 for value in (quantity, trigger)):
+            raise ValueError("Quantity and trigger price must be positive")
+        params = {
+            "planType": "normal_plan",
+            "symbol": symbol.replace("-", ""),
+            "productType": "USDT-FUTURES",
+            "marginMode": margin_mode,
+            "marginCoin": "USDT",
+            "size": format(quantity, "f"),
+            "side": "buy" if side == OrderSide.BUY else "sell",
+            "triggerPrice": format(trigger, "f"),
+            "triggerType": trigger_type,
+            "orderType": "market",
+            "reduceOnly": "yes" if reduce_only else "no",
+        }
+        if client_oid:
+            params["clientOid"] = client_oid
+        response = self._https.post("/api/v2/mix/order/place-plan-order", params, sign=True)
+        return str(response["orderId"])
+
+    def cancel_plan_order(self, symbol, order_id):
+        result = self._https.post(
+            "/api/v2/mix/order/cancel-plan-order",
+            {
+                "symbol": symbol.replace("-", ""),
+                "productType": "USDT-FUTURES",
+                "marginCoin": "USDT",
+                "planType": "normal_plan",
+                "orderIdList": [{"orderId": str(order_id)}],
+            },
+            sign=True,
+        )
+        return not result["failureList"] and any(
+            str(row["orderId"]) == str(order_id) for row in result["successList"]
+        )
 
     def get_open_positions(self, symbol=None):
         params = {"productType": "USDT-FUTURES", "marginCoin": "USDT"}
