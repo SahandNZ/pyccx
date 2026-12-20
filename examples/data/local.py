@@ -1,19 +1,18 @@
-import argparse
-import sys
+"""Round-trip synthetic candles through local CSV storage."""
 
-from pyccx.data import *
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from pyccx.model.candle import Candle
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--symbol", action="store", type=str, required=False, default="BTC-USDT")
-    parser.add_argument("--time-frame", action="store", type=int, required=False, default=300)
-    args = parser.parse_args()
-
-    _symbols = get_local_symbols()
-    _df = load_dataframe(symbol=args.symbol, time_frame=args.time_frame)
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "candles.csv"
+        candles = [Candle.from_list([60, 1, 2, 0, 1, 3, 4])]
+        Candle.to_csv(candles, path, "w")
+        print(Candle.to_dataframe(Candle.from_csv(path)))
 
 
 if __name__ == "__main__":
-    sys.path.append("..")
     main()
