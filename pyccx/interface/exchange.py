@@ -75,6 +75,8 @@ class Exchange:
         subscribe = getattr(self._wss, "subscribe_private", None)
         if subscribe is None:
             raise UnsupportedOperationError("Private streaming unavailable")
+        if self.exchange == "binance":
+            return subscribe(channel, on_message, https=self._https)
         return subscribe(channel, on_message)
 
     def close(self):

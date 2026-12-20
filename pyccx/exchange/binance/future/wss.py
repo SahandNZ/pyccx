@@ -1,7 +1,11 @@
 import json
+from time import monotonic
 from typing import Any, Callable, Dict
+from urllib.parse import urlencode
 
+from pyccx.exceptions import AuthenticationError, InvalidResponseError
 from pyccx.interface.wss import WssClient
+from pyccx.utils.ws import Websocket
 
 
 class BinanceFutureWssClient(WssClient):
@@ -36,3 +40,47 @@ class BinanceFutureWssClient(WssClient):
 
             self._send(payload)
             self._stream_to_on_message[stream] = on_message
+
+    def subscribe_private(self, channel, on_message, *, https):
+        """Stream raw Binance account/order updates with listen-key renewal."""
+        if channel not in ("orders", "positions", "account"):
+            raise ValueError("Unsupported private channel")
+        if not self._key:
+            raise AuthenticationError("API key required")
+        event_type = "ORDER_TRADE_UPDATE" if channel == "orders" else "ACCOUNT_UPDATE"
+        renew_at = 0
+
+        def connect_url():
+            nonlocal renew_at
+            key = https.listen_key("POST").get("listenKey")
+            if not key:
+                raise InvalidResponseError("Missing listen key")
+            renew_at = monotonic() + 1800
+            query = urlencode({"listenKey": key, "events": event_type})
+            return "wss://fstream.binance.com/private/ws?" + query
+
+        def renew():
+            nonlocal renew_at
+            if monotonic() >= renew_at:
+                https.listen_key("PUT")
+                renew_at = monotonic() + 1800
+
+        def dispatch(message):
+            payload = json.loads(message)
+            if payload.get("e") == event_type:
+                on_message(payload)
+
+        def expired(message):
+            try:
+                return json.loads(message).get("e") == "listenKeyExpired"
+            except (ValueError, AttributeError):
+                return False
+
+        with self._connection_lock:
+            if self._closed:
+                raise RuntimeError("WebSocket client closed")
+            connection = Websocket(
+                connect_url, dispatch, socks5=self._proxies.get("socks5"), on_tick=renew
+            )
+            self._connections.append(connection)
+            return connection

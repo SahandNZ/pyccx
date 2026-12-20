@@ -15,10 +15,21 @@ logger = logging.getLogger(__name__)
 
 
 class Websocket:
-    def __init__(self, url, on_message, socks5=None, heartbeat=False, on_connect=None):
+    def __init__(
+        self,
+        url,
+        on_message,
+        socks5=None,
+        heartbeat=False,
+        on_connect=None,
+        on_tick=None,
+        reconnect_on=None,
+    ):
         self._url = url
         self._heartbeat = heartbeat
         self._on_connect = on_connect
+        self._on_tick = on_tick
+        self._reconnect_on = reconnect_on
         self._on_message = on_message
         self._ssl_opt = {"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True}
         self._proxy_params = {}
@@ -50,13 +61,17 @@ class Websocket:
             try:
                 self._ws = websocket.WebSocket(sslopt=self._ssl_opt)
                 self._ws.settimeout(1)
-                self._ws.connect(self._url, **self._proxy_params)
+                self._ws.connect(
+                    self._url() if callable(self._url) else self._url, **self._proxy_params
+                )
                 if self._on_connect is not None:
                     self._on_connect(self._ws)
                 sent = 0
                 next_ping = monotonic() + 30
                 awaiting_pong = False
                 while not self._stop.is_set():
+                    if self._on_tick is not None:
+                        self._on_tick()
                     if self._heartbeat and monotonic() >= next_ping:
                         if awaiting_pong:
                             break
@@ -73,6 +88,8 @@ class Websocket:
                     except websocket.WebSocketTimeoutException:
                         continue
                     if not message:
+                        break
+                    if self._reconnect_on is not None and self._reconnect_on(message):
                         break
                     if self._heartbeat and message == "pong":
                         awaiting_pong = False
