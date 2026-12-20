@@ -9,13 +9,16 @@ from urllib.parse import urlparse
 
 import websocket
 
+from pyccx.exceptions import PyCCXError
+
 logger = logging.getLogger(__name__)
 
 
 class Websocket:
-    def __init__(self, url, on_message, socks5=None, heartbeat=False):
+    def __init__(self, url, on_message, socks5=None, heartbeat=False, on_connect=None):
         self._url = url
         self._heartbeat = heartbeat
+        self._on_connect = on_connect
         self._on_message = on_message
         self._ssl_opt = {"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True}
         self._proxy_params = {}
@@ -48,6 +51,8 @@ class Websocket:
                 self._ws = websocket.WebSocket(sslopt=self._ssl_opt)
                 self._ws.settimeout(1)
                 self._ws.connect(self._url, **self._proxy_params)
+                if self._on_connect is not None:
+                    self._on_connect(self._ws)
                 sent = 0
                 next_ping = monotonic() + 30
                 awaiting_pong = False
@@ -76,7 +81,7 @@ class Websocket:
                         self._on_message(message)
                     except Exception:
                         logger.error("WebSocket message callback failed")
-            except (OSError, websocket.WebSocketException):
+            except (OSError, websocket.WebSocketException, PyCCXError):
                 logger.warning("WebSocket connection failed")
             finally:
                 if self._ws is not None:

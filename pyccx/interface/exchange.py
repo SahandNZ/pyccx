@@ -71,6 +71,12 @@ class Exchange:
     def future(self) -> Future:
         return self.__future
 
+    def subscribe_private(self, channel, on_message):
+        subscribe = getattr(self._wss, "subscribe_private", None)
+        if subscribe is None:
+            raise UnsupportedOperationError("Private streaming unavailable")
+        return subscribe(channel, on_message)
+
     def close(self):
         self._wss.close()
         self._https.close()
