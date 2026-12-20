@@ -7,6 +7,19 @@ from pyccx.interface.market import Market
 from pyccx.model.candle import Candle
 from pyccx.model.symbol_info import SymbolInfo
 
+INTERVALS = {
+    60: "1m",
+    180: "3m",
+    300: "5m",
+    900: "15m",
+    1800: "30m",
+    3600: "1H",
+    14400: "4H",
+    21600: "6H",
+    43200: "12H",
+    86400: "1D",
+}
+
 
 class BitgetFutureMarket(Market):
     @property
@@ -43,19 +56,7 @@ class BitgetFutureMarket(Market):
         )
 
     def get_historical_candles(self, symbol, time_frame, start_timestamp, stop_timestamp):
-        intervals = {
-            60: "1m",
-            180: "3m",
-            300: "5m",
-            900: "15m",
-            1800: "30m",
-            3600: "1H",
-            14400: "4H",
-            21600: "6H",
-            43200: "12H",
-            86400: "1D",
-        }
-        if time_frame not in intervals:
+        if time_frame not in INTERVALS:
             raise UnsupportedOperationError("Bitget interval unavailable")
         limit = min(self.max_candles, (stop_timestamp - start_timestamp) // time_frame)
         if limit <= 0:
@@ -65,7 +66,7 @@ class BitgetFutureMarket(Market):
             {
                 "category": "USDT-FUTURES",
                 "symbol": symbol.replace("-", ""),
-                "interval": intervals[time_frame],
+                "interval": INTERVALS[time_frame],
                 "startTime": str(int(start_timestamp * 1000)),
                 "endTime": str(int(stop_timestamp * 1000)),
                 "limit": str(int(limit)),
@@ -81,4 +82,21 @@ class BitgetFutureMarket(Market):
         )
 
     def subscribe_candles(self, symbol, time_frame, on_message):
-        raise UnsupportedOperationError("Bitget streaming unavailable")
+        if time_frame not in INTERVALS:
+            raise UnsupportedOperationError("Bitget interval unavailable")
+
+        def convert(row):
+            on_message(
+                Candle.from_bitget(
+                    [
+                        row["start"],
+                        row["open"],
+                        row["high"],
+                        row["low"],
+                        row["close"],
+                        row["volume"],
+                    ]
+                )
+            )
+
+        self._wss.subscribe_stream((symbol.replace("-", ""), INTERVALS[time_frame]), convert)

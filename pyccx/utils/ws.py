@@ -4,6 +4,7 @@ import logging
 import random
 import ssl
 from threading import Event, Lock, Thread, current_thread
+from time import monotonic
 from urllib.parse import urlparse
 
 import websocket
@@ -12,8 +13,9 @@ logger = logging.getLogger(__name__)
 
 
 class Websocket:
-    def __init__(self, url, on_message, socks5=None):
+    def __init__(self, url, on_message, socks5=None, heartbeat=False):
         self._url = url
+        self._heartbeat = heartbeat
         self._on_message = on_message
         self._ssl_opt = {"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True}
         self._proxy_params = {}
@@ -47,7 +49,15 @@ class Websocket:
                 self._ws.settimeout(1)
                 self._ws.connect(self._url, **self._proxy_params)
                 sent = 0
+                next_ping = monotonic() + 30
+                awaiting_pong = False
                 while not self._stop.is_set():
+                    if self._heartbeat and monotonic() >= next_ping:
+                        if awaiting_pong:
+                            break
+                        self._ws.send("ping")
+                        awaiting_pong = True
+                        next_ping = monotonic() + 30
                     with self._lock:
                         pending = self._messages[sent:]
                     for payload in pending:
@@ -59,6 +69,9 @@ class Websocket:
                         continue
                     if not message:
                         break
+                    if self._heartbeat and message == "pong":
+                        awaiting_pong = False
+                        continue
                     try:
                         self._on_message(message)
                     except Exception:

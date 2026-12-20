@@ -15,6 +15,7 @@ class WssClient(Client):
         self._connections = []
         self._connection_lock = RLock()
         self._closed = False
+        self._heartbeat = False
 
     def _send(self, payload: str):
         with self._connection_lock:
@@ -22,7 +23,10 @@ class WssClient(Client):
                 raise RuntimeError("WebSocket client closed")
             if self.__last_ws is None or 20 <= self.__last_ws_streams_count:
                 self.__last_ws: Websocket = Websocket(
-                    url=self._base_url, on_message=self._on_message, socks5=self.__socks5
+                    url=self._base_url,
+                    on_message=self._on_message,
+                    socks5=self.__socks5,
+                    heartbeat=self._heartbeat,
                 )
                 self.__last_ws_streams_count = 0
                 self._connections.append(self.__last_ws)
