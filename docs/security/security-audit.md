@@ -41,3 +41,5 @@ Final scan: pip-audit 2.10.1, 2026-12-20, Python 3.12.6 development environment 
 Owner remediation: revoke or rotate historical API keys, secrets and passphrases if genuine; inspect account activity and permissions; confirm licensing before publication.
 
 Final tracked-text heuristic rescan found no matching credential-shaped assignments. pip-audit 2.10.1 repeated successfully in the development environment on 2026-12-20 and reported no known vulnerabilities. Historical exposure remains unresolved.
+
+Private event authentication and renewal use synthetic credentials in tests. Bitget timestamp interpretation requires live confirmation. Final development-environment pip-audit scan again reported no known vulnerabilities.

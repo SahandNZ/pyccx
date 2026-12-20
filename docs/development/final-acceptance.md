@@ -2,10 +2,10 @@
 
 | Criterion | Status | Evidence |
 |---|---|---|
-| Tests | Passed | 50 passed on both Python 3.11.6 and 3.12.6 |
-| Line coverage | Passed | 84.12% |
-| Branch coverage | Passed | 61.47% measured |
-| Exchange API correctness | Failed | Documented original futures contracts largely implemented and mocked; private streaming and advanced account variants remain unsupported, live behavior unverified |
+| Tests | Passed | 58 passed on both Python 3.11.6 and 3.12.6 |
+| Line coverage | Passed | 84.06% |
+| Branch coverage | Passed | 61.40% measured |
+| Exchange API correctness | Blocked | Documented REST and public/private streaming contracts implemented and mocked; external live validation prohibited by project scope |
 | Financial precision | Passed | Decimal balance, order and position tests |
 | Authentication and HTTP | Passed | Mocked signing, errors, timeout, retry tests |
 | WebSocket lifecycle | Passed | Mocked shutdown, reconnect, subscription tests |
@@ -38,4 +38,6 @@ Technical acceptance and release candidate readiness remain incomplete. Publicat
 - pyccx/interface/user.py: 2 uncovered lines out of 2.
 - pyccx/model/position.py: 16 uncovered lines out of 46.
 - pyccx/model/symbol_info.py: 8 uncovered lines out of 31.
-- pyccx/utils/ws.py: 20 uncovered lines out of 80.
+- pyccx/utils/ws.py: 23 uncovered lines out of 90.
+
+Private WebSocket event transport is mock tested; live account events, exchange-specific account variants and continuous long-running stream behavior require authorized external validation. Full UTA private trading, spot, wallet and unimplemented strategy variants remain outside the advertised SDK contract.

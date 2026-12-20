@@ -28,8 +28,7 @@ Use `Exchange("bitget")` for public Bitget V3 market data. Public requests need 
 
 See the [capability and migration matrix](docs/architecture/exchange-capabilities.md).
 Binance USDT futures and Bitget USDT futures are partially implemented. Live
-compatibility has not been established. Spot, wallet, private streaming and
-several private operations raise unsupported-operation errors.
+compatibility has not been established. Spot, wallet, some advanced private operations raise unsupported-operation errors.
 
 ## Architecture
 
@@ -98,3 +97,5 @@ See [security audit](docs/security/security-audit.md) and
 [modernization status](docs/development/modernization-progress.md).
 The package metadata includes an MIT classifier, but the repository has no
 verified license file. Distribution rights remain unresolved.
+
+Private event subscriptions are available through Exchange.subscribe_private(channel, callback). They require explicit credentials and expose raw exchange event payloads. The local contract tests use synthetic credentials; live event behavior remains unverified. Binance supports orders, account and positions (account-update events); Bitget Classic supports orders and positions.

@@ -10,13 +10,14 @@ compatibility remains unverified.
 | Balance | Implemented, model tested | Classic V2 mock tested |
 | Leverage change | Implemented | Classic V2 mock tested |
 | Leverage query, positions | Mock tested | Classic V2 account/position queries mock tested |
-| Position mode | Unsupported | Classic V2 mock tested |
+| Position mode | Mock tested | Classic V2 mock tested |
 | Market/limit orders | Mock tested | Classic V2 mocked (explicit margin mode) |
 | Ordinary order query/cancel/list | Mock tested | Classic V2 query/list/cancel mocked |
 | Stop market | Algo API mock tested | Classic V2 normal-plan trigger mock tested |
-| Algo query/cancel | Mock tested | Plan cancellation mock tested; plan query unsupported |
+| Algo query/cancel | Mock tested | Plan cancellation and paged query mocked |
 | Other conditional orders, history | Algo STOP, TAKE_PROFIT, TAKE_PROFIT_MARKET, TRAILING_STOP_MARKET and list/history mocked | Unsupported |
-| Private streaming, spot, wallet | Unsupported | Unsupported |
+| Private streaming | Raw account/order events and key renewal mocked | Classic raw orders/positions and login mocked |
+| Spot, wallet | Unsupported | Unsupported |
 
 ## Bitget migration
 
@@ -48,4 +49,6 @@ must be passed to the separate algo methods. Additional trigger types and list/h
 
 Binance candle streaming uses the routed market endpoint per the [WebSocket migration notice](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-market-streams/Important-WebSocket-Change-Notice). Bitget normal-plan trigger creation and cancellation follow [Classic trigger orders](https://www.bitget.com/docs/catalog/classic-contract-plan/classic-contract-plan); one-way mode only.
 
-Bitget Classic historical order retrieval and asynchronous limit modification are mock tested. Public V3 candles use text ping/pong heartbeat. Private WebSocket subscriptions remain unsupported because authenticated session refresh and account-mode event normalization require further contract validation.
+Bitget Classic historical order retrieval and asynchronous limit modification are mock tested. Public V3 candles use text ping/pong heartbeat. Private WebSocket subscriptions now support raw Binance account/order events and Classic Bitget order/position events with mocked login and renewal. Callback payloads retain exchange-specific schemas. Private streams are not live-verified.
+
+Margin mode changes and Binance hedge mode and bulk algo cancellation are mock tested. Binance user stream listens on the routed private path and renews the listen key every 30 minutes; closing stops local renewal, allowing the server key to expire. Classic Bitget login uses the documented millisecond timestamp (the legacy page also contains a conflicting seconds example; live confirmation remains necessary).
