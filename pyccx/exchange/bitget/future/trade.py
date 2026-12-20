@@ -84,14 +84,14 @@ class BitgetFutureTrade(Trade):
         )
         return self._order(row)
 
-    def get_open_orders(self, symbol=None):
+    def _get_orders(self, endpoint, symbol=None):
         params = {"productType": "USDT-FUTURES", "limit": "100"}
         if symbol:
             params["symbol"] = symbol.replace("-", "")
         orders = []
         seen = set()
         for _ in range(100):
-            page = self._https.get("/api/v2/mix/order/orders-pending", dict(params), sign=True)
+            page = self._https.get(endpoint, dict(params), sign=True)
             rows = page["entrustedList"] or []
             orders.extend(self._order(row) for row in rows)
             if len(rows) < 100:
@@ -102,6 +102,31 @@ class BitgetFutureTrade(Trade):
             seen.add(cursor)
             params["idLessThan"] = cursor
         raise InvalidResponseError("Order pagination limit exceeded")
+
+    def get_open_orders(self, symbol=None):
+        return self._get_orders("/api/v2/mix/order/orders-pending", symbol)
+
+    def get_order_history(self, symbol=None):
+        return self._get_orders("/api/v2/mix/order/orders-history", symbol)
+
+    def modify_order(self, symbol, order_id, *, price, volume, new_client_oid):
+        if not new_client_oid:
+            raise ValueError("New client order identifier required")
+        price, volume = Decimal(str(price)), Decimal(str(volume))
+        if any(not value.is_finite() or value <= 0 for value in (price, volume)):
+            raise ValueError("Invalid price or quantity")
+        return self._https.post(
+            "/api/v2/mix/order/modify-order",
+            {
+                "symbol": symbol.replace("-", ""),
+                "productType": "USDT-FUTURES",
+                "orderId": str(order_id),
+                "newPrice": format(price, "f"),
+                "newSize": format(volume, "f"),
+                "newClientOid": new_client_oid,
+            },
+            sign=True,
+        )
 
     def set_order(
         self,

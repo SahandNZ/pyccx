@@ -50,3 +50,21 @@ def test_trigger_order_contract():
         assert params["triggerPrice"] == "123.0001"
         assert params["reduceOnly"] == "yes"
         assert trade.cancel_plan_order("BTC-USDT", "42")
+
+
+def test_history_and_modify_order():
+    with Exchange("bitget") as exchange:
+        trade = exchange.future.trade
+        exchange._https.get = Mock(return_value={"entrustedList": []})
+        exchange._https.post = Mock(return_value={"orderId": "old", "clientOid": "replacement"})
+        assert trade.get_order_history("BTC-USDT") == []
+        assert exchange._https.get.call_args.args[0] == "/api/v2/mix/order/orders-history"
+        assert (
+            trade.modify_order(
+                "BTC-USDT", "old", price="123.001", volume="0.01", new_client_oid="replacement"
+            )["clientOid"]
+            == "replacement"
+        )
+        assert exchange._https.post.call_args.args[1]["newPrice"] == "123.001"
+        with pytest.raises(ValueError):
+            trade.modify_order("BTC-USDT", "old", price=1, volume=1, new_client_oid="")
