@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from threading import Lock
 from typing import Callable, Dict, List
 
 from apscheduler.executors.pool import ThreadPoolExecutor
@@ -12,6 +13,7 @@ class JobQueue:
     def __init__(self, context: Context):
         self.__context: Context = context
         self.__scheduler: BlockingScheduler = None
+        self._stop_lock = Lock()
 
     @property
     def context(self) -> Context:
@@ -29,8 +31,15 @@ class JobQueue:
             self.scheduler.start()
 
     def stop(self, wait=True):
-        if self.__scheduler is not None and self.__scheduler.running:
-            self.__scheduler.shutdown(wait=wait)
+        with self._stop_lock:
+            if self.__scheduler is not None and self.__scheduler.running:
+                # APScheduler 3.10 may clear the job store while a one-shot
+                # dispatch is still removing its completed job. Pause and
+                # wait for the current job-store pass before shutdown.
+                self.__scheduler.pause()
+                with self.__scheduler._jobstores_lock:
+                    pass
+                self.__scheduler.shutdown(wait=wait)
 
     def _cast_args(self, args: List) -> List:
         if args is None:

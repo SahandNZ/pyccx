@@ -86,3 +86,31 @@ def test_binance_market_routed_endpoint(monkeypatch):
     client.subscribe_stream("btcusdt@kline_1m", Mock())
     assert factory.call_args.kwargs["url"] == "wss://fstream.binance.com/market/stream"
     client.close()
+
+
+def test_scheduler_real_worker_shutdown():
+    from threading import Event, Thread
+
+    done = Event()
+    failures = []
+    queue = JobQueue(Mock())
+
+    def callback(context):
+        done.set()
+
+    def start():
+        try:
+            queue.start()
+        except Exception as exc:
+            failures.append(exc)
+
+    queue.run_once(callback)
+    thread = Thread(target=start)
+    thread.start()
+    try:
+        assert done.wait(5)
+    finally:
+        queue.stop()
+        thread.join(5)
+    assert not thread.is_alive()
+    assert not failures
