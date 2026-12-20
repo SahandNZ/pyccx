@@ -16,7 +16,7 @@ Exchange, Future, Market and Trade, with shared transport composition.
 
 ## Verified results
 
-36 tests passed with 80.74% line and 54.76% branch coverage on Python 3.12.6 during local
+44 tests passed with 81.10% line and 55.81% branch coverage on Python 3.11.6 and 3.12.6 during local
 validation. Ruff lint and formatting checks passed. Wheel and sdist built
 successfully and wheel import smoke tests were performed in an isolated environment.
 CI is configured but has not executed remotely. No live financial operations

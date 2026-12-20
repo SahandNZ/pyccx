@@ -5,7 +5,7 @@ clients, threaded WebSocket market data, domain models and optional application 
 
 ## Installation
 
-Python 3.12 is the locally tested environment. Install from a checkout:
+Python 3.11 and 3.12 are locally tested. Install from a checkout:
 
 ```sh
 python -m pip install .

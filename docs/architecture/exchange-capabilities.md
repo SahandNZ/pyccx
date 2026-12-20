@@ -13,8 +13,8 @@ compatibility remains unverified.
 | Position mode | Unsupported | Classic V2 mock tested |
 | Market/limit orders | Mock tested | Classic V2 mocked (explicit margin mode) |
 | Ordinary order query/cancel/list | Mock tested | Classic V2 query/list/cancel mocked |
-| Stop market | Algo API mock tested | Unsupported |
-| Algo query/cancel | Mock tested | Unsupported |
+| Stop market | Algo API mock tested | Classic V2 normal-plan trigger mock tested |
+| Algo query/cancel | Mock tested | Plan cancellation mock tested; plan query unsupported |
 | Other conditional orders, history | Algo STOP, TAKE_PROFIT, TAKE_PROFIT_MARKET, TRAILING_STOP_MARKET and list/history mocked | Unsupported |
 | Private streaming, spot, wallet | Unsupported | Unsupported |
 
@@ -45,3 +45,5 @@ Sources: [Bitget market](https://www.bitget.com/docs/catalog/market/market-data)
 Binance stop-market creation uses POST /fapi/v1/algoOrder, triggerPrice and
 algoId. Query and cancel use GET and DELETE on that endpoint. Algo IDs
 must be passed to the separate algo methods. Additional trigger types and list/history are mocked; close-position and full history pagination remain unavailable.
+
+Binance candle streaming uses the routed market endpoint per the [WebSocket migration notice](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-market-streams/Important-WebSocket-Change-Notice). Bitget normal-plan trigger creation and cancellation follow [Classic trigger orders](https://www.bitget.com/docs/catalog/classic-contract-plan/classic-contract-plan); one-way mode only.

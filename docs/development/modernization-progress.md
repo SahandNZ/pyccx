@@ -13,11 +13,11 @@ unbounded WebSocket workers, no HTTP timeouts, empty README.
 | Binance Algo stop-market, query/cancel | Committed; mocked test passed |
 | Other Algo features | Additional order types, list/history mocked; close-position pending |
 | Models and scheduling | Implemented; model tests passed; scheduler registration and cancellation tests passed |
-| Packaging | Built wheel and sdist; Python 3.12 smoke test |
+| Packaging | Built wheel and sdist; Python 3.11 and 3.12 tests; wheel and sdist smoke tests passed |
 | CI | Committed; remote execution pending |
 | Documentation and portfolio | Implemented |
 | License | Blocked by owner decision |
 
-36 tests passed, 80.74% line and 54.76% branch coverage; lint and formatting passed locally.
+44 tests passed, 81.10% line and 55.81% branch coverage; lint and formatting passed locally.
 Further contract and concurrency coverage is needed before comprehensive
 acceptance. No live account operations performed.
