@@ -95,7 +95,6 @@ local-equivalent checks. Examples cover public data, mocked trading, CSV and off
 
 See [security audit](docs/security/security-audit.md) and
 [modernization status](docs/development/modernization-progress.md).
-The package metadata includes an MIT classifier, but the repository has no
-verified license file. Distribution rights remain unresolved.
+PyCCX is licensed under the [MIT License](LICENSE).
 
 Private event subscriptions are available through Exchange.subscribe_private(channel, callback). They require explicit credentials and expose raw exchange event payloads. The local contract tests use synthetic credentials; live event behavior remains unverified. Binance supports orders, account and positions (account-update events); Bitget Classic supports orders and positions.

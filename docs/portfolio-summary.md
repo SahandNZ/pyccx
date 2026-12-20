@@ -26,8 +26,7 @@ were performed.
 
 Partial exchange coverage, incomplete private Bitget migration, no private
 WebSocket streams, partial Algo support and incomplete edge-case testing.
-The MIT metadata classifier has no supporting LICENSE file. Ownership and
-redistribution permission need confirmation.
+The owner confirmed ownership and approved the MIT license. Existing contributor attribution is preserved.
 
 Suggested GitHub description: Python SDK for futures exchange integration,
 market data, signed REST requests and threaded WebSocket subscriptions.

@@ -17,13 +17,13 @@
 | Clean installation | Passed | Wheel and sdist installed outside checkout, mocked account and market smoke tests passed |
 | Python compatibility | Passed | Python 3.11.6 and 3.12.6 |
 | CI configuration | Passed | Python 3.11/3.12 matrix and coverage |
-| Remote CI | Blocked | No push or remote run authorized |
+| Remote CI | Pending | Owner authorized push to trigger CI |
 | Documentation and portfolio | Passed | Updated repository files |
 | Local commits | Passed | Conventional commits |
-| Historical credential remediation | Blocked | Owner rotation required |
-| License and ownership | Blocked | Owner decision required |
+| Historical credential remediation | Owner acknowledged | Owner indicated the issue is OK; rotation was not independently verified |
+| License and ownership | Passed | Owner confirmed ownership and MIT authorization; LICENSE added |
 
-Technical acceptance and release candidate readiness remain incomplete. Publication and live trading readiness are blocked.
+Local release-candidate checks passed. Remote CI is pending; live trading behavior remains unverified.
 
 ## Remaining coverage gaps
 

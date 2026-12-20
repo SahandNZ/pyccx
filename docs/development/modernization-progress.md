@@ -16,7 +16,7 @@ unbounded WebSocket workers, no HTTP timeouts, empty README.
 | Packaging | Built wheel and sdist; Python 3.11 and 3.12 tests; wheel and sdist smoke tests passed |
 | CI | Committed; remote execution pending |
 | Documentation and portfolio | Implemented |
-| License | Blocked by owner decision |
+| License | Owner approved MIT; LICENSE added |
 
 58 tests passed, 84.06% line and 61.40% branch coverage; lint and formatting passed locally.
 Further contract and concurrency coverage is needed before comprehensive

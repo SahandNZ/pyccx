@@ -43,3 +43,5 @@ Owner remediation: revoke or rotate historical API keys, secrets and passphrases
 Final tracked-text heuristic rescan found no matching credential-shaped assignments. pip-audit 2.10.1 repeated successfully in the development environment on 2026-12-20 and reported no known vulnerabilities. Historical exposure remains unresolved.
 
 Private event authentication and renewal use synthetic credentials in tests. Bitget timestamp interpretation requires live confirmation. Final development-environment pip-audit scan again reported no known vulnerabilities.
+
+On 2026-12-20 the owner acknowledged the historical credential remediation issue as OK and authorized repository publication. Actual rotation was not independently verified. Historical values remain in Git history and were never tested.

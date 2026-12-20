@@ -7,7 +7,7 @@ Baseline 0a65f02 (2023 project, 0.1.33). Original contributors recorded in Git i
 | Severity | Finding | Current disposition |
 |---|---|---|
 | Critical | TLS verification disabled in WebSocket | Restored certificate and hostname verification |
-| Critical | Historical credential-shaped values | Owner remediation required; see security audit |
+| Critical | Historical credential-shaped values | Owner acknowledged remediation; see security audit |
 | Critical | Examples submitted live orders and changed leverage | Replaced with offline examples |
 | High | Missing HTTP timeouts, sessions and retry policy | Bounded unsigned GET retries, session lifecycle, timeout |
 | High | Unbounded WebSocket workers, busy loops, missing shutdown | Bounded reconnect, cancellation, subscription locks |
@@ -17,7 +17,7 @@ Baseline 0a65f02 (2023 project, 0.1.33). Original contributors recorded in Git i
 | High | Monetary values rounded or converted through binary floats | Decimal balances, order and position amounts |
 | Medium | Local candle recursion and empty updates | Bounded gap requests, empty response handling |
 | Medium | No CI, incompatible declared Python floor | Local Python 3.11/3.12 validation and CI |
-| Medium | Unverified MIT classifier | Owner licensing decision pending |
+| Medium | Unverified MIT classifier | Owner confirmed MIT licensing; LICENSE added |
 | Medium | No docs or tests | Capability matrix, offline contract suite, guides |
 
 ## Architecture inventory

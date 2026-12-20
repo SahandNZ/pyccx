@@ -10,6 +10,8 @@ authors = [
 ]
 description = "Python Crypto Currency Exchanges"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.13"
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -51,4 +53,4 @@ testpaths = ["tests"]
 source = ["pyccx"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/pyccx", "/README.md", "/pyproject.toml"]
+include = ["/pyccx", "/README.md", "/pyproject.toml", "/LICENSE"]
