@@ -16,7 +16,7 @@ Exchange, Future, Market and Trade, with shared transport composition.
 
 ## Verified results
 
-Seven tests passed with 44% statement coverage on Python 3.12.6 during local
+19 tests passed with 55% combined line/branch coverage on Python 3.12.6 during local
 validation. Ruff lint and formatting checks passed. Wheel and sdist built
 successfully and wheel import smoke tests were performed in an isolated environment.
 CI is configured but has not executed remotely. No live financial operations
@@ -25,7 +25,7 @@ were performed.
 ## Limitations
 
 Partial exchange coverage, incomplete private Bitget migration, no private
-WebSocket streams, limited Algo support and incomplete edge-case testing.
+WebSocket streams, partial Algo support and incomplete edge-case testing.
 The MIT metadata classifier has no supporting LICENSE file. Ownership and
 redistribution permission need confirmation.
 

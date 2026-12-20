@@ -11,13 +11,13 @@ unbounded WebSocket workers, no HTTP timeouts, empty README.
 | Bitget public V3 and Classic account operations | Committed; partial contract tests |
 | Bitget remaining private operations | Pending; account mode, schemas, pagination and order contract validation |
 | Binance Algo stop-market, query/cancel | Committed; mocked test passed |
-| Other Algo features | Pending |
-| Models and scheduling | Implemented; model tests passed; scheduler tests pending |
+| Other Algo features | Additional order types, list/history mocked; close-position pending |
+| Models and scheduling | Implemented; model tests passed; scheduler registration and cancellation tests passed |
 | Packaging | Built wheel and sdist; Python 3.12 smoke test |
 | CI | Committed; remote execution pending |
 | Documentation and portfolio | Implemented |
 | License | Blocked by owner decision |
 
-Seven tests passed, 44% statement coverage; lint and formatting passed locally.
+19 tests passed, 55% combined line/branch coverage; lint and formatting passed locally.
 Further contract and concurrency coverage is needed before comprehensive
 acceptance. No live account operations performed.

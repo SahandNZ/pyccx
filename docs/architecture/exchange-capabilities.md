@@ -11,11 +11,11 @@ compatibility remains unverified.
 | Leverage change | Implemented | Classic V2 mock tested |
 | Leverage query, positions | Implemented, unvalidated | Unsupported |
 | Position mode | Unsupported | Classic V2 implemented, unvalidated |
-| Market/limit orders | Implemented, unvalidated | Disabled |
-| Ordinary order query/cancel/list | Implemented, unvalidated | Disabled |
+| Market/limit orders | Implemented, unvalidated | Classic V2 mocked (explicit margin mode) |
+| Ordinary order query/cancel/list | Implemented, unvalidated | Classic V2 query/list/cancel mocked |
 | Stop market | Algo API mock tested | Unsupported |
 | Algo query/cancel | Mock tested | Unsupported |
-| Other conditional orders, history, modification | Unsupported | Unsupported |
+| Other conditional orders, history | Algo STOP, TAKE_PROFIT, TAKE_PROFIT_MARKET, TRAILING_STOP_MARKET and list/history mocked | Unsupported |
 | Private streaming, spot, wallet | Unsupported | Unsupported |
 
 ## Bitget migration
@@ -27,9 +27,9 @@ compatibility remains unverified.
 | account/accounts | GET /api/v2/mix/account/accounts | productType USDT-FUTURES, accountEquity |
 | account/setLeverage | POST /api/v2/mix/account/set-leverage | symbol, productType, marginCoin, leverage |
 | account/setPositionMode | POST /api/v2/mix/account/set-position-mode | posMode replaces holdMode |
-| order/placeOrder | V3 trade/place-order or Classic V2 | Disabled pending mode, order constraints and response tests |
-| order/detail, marginCoinCurrent | V3 trade/order-info, unfilled-orders | Disabled pending schema and cursor tests |
-| order/cancel-order, cancel-all-orders | V3 trade/cancel-order, cancel-all | Disabled pending contracts |
+| order/placeOrder | V3 trade/place-order or Classic V2 | Classic V2 place-order, explicit margin mode, one-way only, mocked |
+| order/detail, marginCoinCurrent | V3 trade/order-info, unfilled-orders | Classic V2 detail and orders-pending, mocked |
+| order/cancel-order, cancel-all-orders | V3 trade/cancel-order, cancel-all | Classic V2 cancel-order mocked; cancel-all disabled |
 | position/singlePosition-v2 | V2 position endpoint or UTA position API | Disabled pending hedge-mode and schema validation |
 
 Classic private requests use HMAC SHA256 Base64 with timestamp, method, path,
@@ -44,5 +44,4 @@ Sources: [Bitget market](https://www.bitget.com/docs/catalog/market/market-data)
 
 Binance stop-market creation uses POST /fapi/v1/algoOrder, triggerPrice and
 algoId. Query and cancel use GET and DELETE on that endpoint. Algo IDs
-must be passed to the separate algo methods. Other trigger types, hedge
-parameters, reduce-only and close-position options remain unavailable.
+must be passed to the separate algo methods. Additional trigger types and list/history are mocked; close-position and full history pagination remain unavailable.

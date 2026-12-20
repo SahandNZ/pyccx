@@ -31,3 +31,7 @@ Neither path is present in the current tree. Values are potentially real,
 were not validated externally, and require owner review and rotation/revocation.
 Historical access may permit account reads or trading depending on permissions.
 Current example credentials are sanitized. No history rewriting or push occurred.
+
+Initial pip-audit reported 12 advisory entries (including duplicates) in pip
+24.2. The development installer was upgraded. See the subsequent audit result
+in the progress tracker.
