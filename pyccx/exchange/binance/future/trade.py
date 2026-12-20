@@ -83,30 +83,80 @@ class BinanceFutureTrade(Trade):
         order_id = response["orderId"]
         return order_id
 
+    def set_stop_market_order(self, symbol, side, volume, stop_price):
+        return self.set_algo_order(symbol, side, "STOP_MARKET", volume, trigger_price=stop_price)
+
     @symbol_decorator
     @order_side_decorator
-    def set_stop_market_order(
-        self, symbol: str, side: OrderSide, volume: float, stop_price: float
-    ) -> str:
+    def set_algo_order(
+        self,
+        symbol,
+        side,
+        order_type,
+        volume,
+        *,
+        trigger_price=None,
+        price=None,
+        callback_rate=None,
+        activate_price=None,
+        position_side=None,
+        reduce_only=False,
+        client_algo_id=None,
+    ):
         from decimal import Decimal
 
-        for value in (volume, stop_price):
-            number = Decimal(str(value))
-            if not number.is_finite() or number <= 0:
-                raise ValueError("Quantity and trigger price must be positive")
-        response = self._https.post(
-            "/fapi/v1/algoOrder",
-            {
-                "algoType": "CONDITIONAL",
-                "symbol": symbol,
-                "side": side,
-                "type": "STOP_MARKET",
-                "quantity": format(Decimal(str(volume)), "f"),
-                "triggerPrice": format(Decimal(str(stop_price)), "f"),
-            },
-            sign=True,
-        )
+        types = {"STOP", "STOP_MARKET", "TAKE_PROFIT", "TAKE_PROFIT_MARKET", "TRAILING_STOP_MARKET"}
+        if order_type not in types:
+            raise ValueError("Invalid algo type")
+        if position_side not in (None, "BOTH", "LONG", "SHORT"):
+            raise ValueError("Invalid position side")
+        if reduce_only and position_side in ("LONG", "SHORT"):
+            raise ValueError("Reduce-only cannot be combined with hedge mode")
+        params = {"algoType": "CONDITIONAL", "symbol": symbol, "side": side, "type": order_type}
+        for key, value in (
+            ("quantity", volume),
+            ("triggerPrice", trigger_price),
+            ("price", price),
+            ("callbackRate", callback_rate),
+            ("activatePrice", activate_price),
+        ):
+            if value is not None:
+                number = Decimal(str(value))
+                if not number.is_finite() or number <= 0:
+                    raise ValueError("Invalid algo numeric parameter")
+                params[key] = format(number, "f")
+        if volume is None:
+            raise ValueError("Quantity required")
+        if order_type == "TRAILING_STOP_MARKET":
+            if trigger_price is not None or price is not None or callback_rate is None:
+                raise ValueError(
+                    "Trailing orders require callback rate, without trigger or limit price"
+                )
+            if not Decimal("0.1") <= Decimal(str(callback_rate)) <= Decimal("10"):
+                raise ValueError("Callback rate outside supported range")
+        else:
+            if trigger_price is None or callback_rate is not None or activate_price is not None:
+                raise ValueError("Trigger price required; trailing parameters unavailable")
+            if (order_type in ("STOP", "TAKE_PROFIT")) != (price is not None):
+                raise ValueError("Limit price required only for limit conditional orders")
+            if price is not None:
+                params["timeInForce"] = "GTC"
+        if position_side:
+            params["positionSide"] = position_side
+        if reduce_only:
+            params["reduceOnly"] = "true"
+        if client_algo_id:
+            params["clientAlgoId"] = client_algo_id
+        response = self._https.post("/fapi/v1/algoOrder", params, sign=True)
         return str(response["algoId"])
+
+    @symbol_decorator
+    def get_open_algo_orders(self, symbol):
+        return self._https.get("/fapi/v1/openAlgoOrders", {"symbol": symbol}, sign=True)
+
+    @symbol_decorator
+    def get_algo_history(self, symbol):
+        return self._https.get("/fapi/v1/allAlgoOrders", {"symbol": symbol}, sign=True)
 
     def get_algo_order(self, algo_id):
         return self._https.get("/fapi/v1/algoOrder", {"algoId": algo_id}, sign=True)
