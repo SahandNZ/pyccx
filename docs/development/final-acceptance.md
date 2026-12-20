@@ -17,13 +17,13 @@
 | Clean installation | Passed | Wheel and sdist installed outside checkout, mocked account and market smoke tests passed |
 | Python compatibility | Passed | Python 3.11.6 and 3.12.6 |
 | CI configuration | Passed | Python 3.11/3.12 matrix and coverage |
-| Remote CI | Pending | Owner authorized push to trigger CI |
+| Remote CI | Passed | [SDK checks run 50668222270](https://github.com/SahandNZ/pyccx/actions/runs/50668222270) on commit f805b5f, Python 3.11 and 3.12 |
 | Documentation and portfolio | Passed | Updated repository files |
 | Local commits | Passed | Conventional commits |
 | Historical credential remediation | Owner acknowledged | Owner indicated the issue is OK; rotation was not independently verified |
 | License and ownership | Passed | Owner confirmed ownership and MIT authorization; LICENSE added |
 
-Local release-candidate checks passed. Remote CI is pending; live trading behavior remains unverified.
+Local and GitHub release-candidate checks passed. Live trading behavior remains unverified.
 
 ## Remaining coverage gaps
 

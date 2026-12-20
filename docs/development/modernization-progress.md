@@ -14,7 +14,7 @@ unbounded WebSocket workers, no HTTP timeouts, empty README.
 | Other Algo features | Additional order types, list/history mocked; close-position mocked |
 | Models and scheduling | Implemented; model tests passed; scheduler registration and cancellation tests passed |
 | Packaging | Built wheel and sdist; Python 3.11 and 3.12 tests; wheel and sdist smoke tests passed |
-| CI | Committed; remote execution pending |
+| CI | Passed on GitHub for commit f805b5f ([SDK checks run 50668222270](https://github.com/SahandNZ/pyccx/actions/runs/50668222270)) |
 | Documentation and portfolio | Implemented |
 | License | Owner approved MIT; LICENSE added |
 

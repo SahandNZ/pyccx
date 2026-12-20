@@ -19,7 +19,7 @@ Exchange, Future, Market and Trade, with shared transport composition.
 58 tests passed with 84.06% line and 61.40% branch coverage on Python 3.11.6 and 3.12.6 during local
 validation. Ruff lint and formatting checks passed. Wheel and sdist built
 successfully and wheel import smoke tests were performed in an isolated environment.
-CI is configured but has not executed remotely. No live financial operations
+GitHub CI passed on Python 3.11 and 3.12 for commit f805b5f ([SDK checks run 50668222270](https://github.com/SahandNZ/pyccx/actions/runs/50668222270)). No live financial operations
 were performed.
 
 ## Limitations
