@@ -43,7 +43,9 @@ class Trade(ABC):
         raise NotImplementedError()
 
     @abstractmethod
-    def set_stop_market_order(self, symbol: str, side: OrderSide, volume: float, stop_price: float) -> str:
+    def set_stop_market_order(
+        self, symbol: str, side: OrderSide, volume: float, stop_price: float
+    ) -> str:
         raise NotImplementedError()
 
     @abstractmethod

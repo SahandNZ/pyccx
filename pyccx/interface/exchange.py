@@ -1,15 +1,21 @@
 from typing import Dict
 
-from pyccx.exceptions import UnsupportedOperationError, ConfigurationError
+from pyccx.exceptions import ConfigurationError, UnsupportedOperationError
 from pyccx.interface.future import Future
 from pyccx.interface.spot import Spot
 from pyccx.interface.wallet import Wallet
-from pyccx.utils import import_class, call_with_dict
+from pyccx.utils import call_with_dict, import_class
 
 
 class Exchange:
-    def __init__(self, exchange: str, api_key: str = None, secret_key: str = None, passphrase: str = None,
-                 proxies: Dict[str, str] = None):
+    def __init__(
+        self,
+        exchange: str,
+        api_key: str = None,
+        secret_key: str = None,
+        passphrase: str = None,
+        proxies: Dict[str, str] = None,
+    ):
         if exchange not in ("binance", "bitget"):
             raise ConfigurationError("Unknown exchange")
         self.__exchange: str = exchange
@@ -22,7 +28,12 @@ class Exchange:
 
         # create protocol instances
         proxies = proxies or {}
-        params = {"key": api_key, "secret_key": secret_key, "passphrase": passphrase, "proxies": proxies}
+        params = {
+            "key": api_key,
+            "secret_key": secret_key,
+            "passphrase": passphrase,
+            "proxies": proxies,
+        }
         https = call_with_dict(https_cls, params)
         wss = call_with_dict(wss_cls, params)
 

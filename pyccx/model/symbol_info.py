@@ -16,12 +16,12 @@ class SymbolInfo:
     def from_binance(data: Dict):
         instance = SymbolInfo()
 
-        instance.symbol = data['symbol']
-        instance.base_asset = data['baseAsset']
-        instance.quote_asset = data['quoteAsset']
-        instance.on_board_timestamp = int(data['onboardDate']) // 1000
-        instance.price_precision = int(data['pricePrecision'])
-        instance.volume_precision = int(data['quantityPrecision'])
+        instance.symbol = data["symbol"]
+        instance.base_asset = data["baseAsset"]
+        instance.quote_asset = data["quoteAsset"]
+        instance.on_board_timestamp = int(data["onboardDate"]) // 1000
+        instance.price_precision = int(data["pricePrecision"])
+        instance.volume_precision = int(data["quantityPrecision"])
 
         return instance
 
@@ -29,11 +29,11 @@ class SymbolInfo:
     def from_bitget(data: Dict):
         instance = SymbolInfo()
 
-        instance.symbol = data['symbol']
-        instance.base_asset = data['baseCoin']
-        instance.quote_asset = data['quoteCoin']
-        instance.price_precision = int(data['pricePlace'])
-        instance.price_step = int(data['priceEndStep'])
-        instance.volume_precision = int(data['volumePlace'])
+        instance.symbol = data["symbol"]
+        instance.base_asset = data["baseCoin"]
+        instance.quote_asset = data["quoteCoin"]
+        instance.price_precision = int(data["pricePlace"])
+        instance.price_step = int(data["priceEndStep"])
+        instance.volume_precision = int(data["volumePlace"])
 
         return instance

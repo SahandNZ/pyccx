@@ -1,8 +1,9 @@
-from datetime import datetime
-from typing import Callable, List, Dict
+from datetime import datetime, timezone
+from typing import Callable, Dict, List
 
 from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.schedulers.blocking import BlockingScheduler
+
 from pyccx.app.context import Context
 from pyccx.app.job import Job
 
@@ -19,13 +20,17 @@ class JobQueue:
     @property
     def scheduler(self) -> BlockingScheduler:
         if self.__scheduler is None:
-            executors = {'default': ThreadPoolExecutor(max_workers=8)}
-            self.__scheduler = BlockingScheduler(executors=executors)
+            executors = {"default": ThreadPoolExecutor(max_workers=8)}
+            self.__scheduler = BlockingScheduler(executors=executors, timezone=timezone.utc)
         return self.__scheduler
 
     def start(self):
         if not self.scheduler.running:
             self.scheduler.start()
+
+    def stop(self, wait=True):
+        if self.__scheduler is not None and self.__scheduler.running:
+            self.__scheduler.shutdown(wait=wait)
 
     def _cast_args(self, args: List) -> List:
         if args is None:
@@ -37,11 +42,13 @@ class JobQueue:
         return kwargs if kwargs is not None else {}
 
     def _cast_when(self, interval: int, when: str) -> datetime:
-        if 'any' == when:
+        if "any" == when:
             return None
-        elif 'open' == when:
+        elif "open" == when:
             next_timestamp = datetime.now().timestamp() // interval * interval + interval
-            return datetime.fromtimestamp(next_timestamp)
+            return datetime.fromtimestamp(next_timestamp, timezone.utc)
+
+        raise ValueError("when must be any or open")
 
     def run_once(self, callback: Callable, args: List = None, kwargs: Dict = None) -> Job:
         args = self._cast_args(args)
@@ -56,8 +63,15 @@ class JobQueue:
 
         return job
 
-    def run_repeating(self, callback: Callable, interval: int, args: List = None, kwargs: Dict = None,
-                      when: str = 'any', misfire_grace_time: int = None) -> Job:
+    def run_repeating(
+        self,
+        callback: Callable,
+        interval: int,
+        args: List = None,
+        kwargs: Dict = None,
+        when: str = "any",
+        misfire_grace_time: int = None,
+    ) -> Job:
         args = self._cast_args(args)
         kwargs = self._cast_kwargs(kwargs)
         start_date = self._cast_when(interval=interval, when=when)
@@ -70,7 +84,7 @@ class JobQueue:
             trigger="interval",
             start_date=start_date,
             args=(self.__context, args, kwargs),
-            misfire_grace_time=misfire_grace_time
+            misfire_grace_time=misfire_grace_time,
         )
 
         return job

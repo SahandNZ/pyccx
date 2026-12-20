@@ -1,0 +1,48 @@
+# Exchange capabilities and migration
+
+Status is based on the local implementation and mocked tests. Live account
+compatibility remains unverified.
+
+| Operation | Binance USD-M | Bitget USDT futures |
+|---|---|---|
+| Server time, symbols, recent/historical candles | Implemented | V3 implemented, candle mock tested |
+| Public candle streaming | Implemented, transport shutdown tested | Unsupported |
+| Balance | Implemented, model tested | Classic V2 mock tested |
+| Leverage change | Implemented | Classic V2 mock tested |
+| Leverage query, positions | Implemented, unvalidated | Unsupported |
+| Position mode | Unsupported | Classic V2 implemented, unvalidated |
+| Market/limit orders | Implemented, unvalidated | Disabled |
+| Ordinary order query/cancel/list | Implemented, unvalidated | Disabled |
+| Stop market | Algo API mock tested | Unsupported |
+| Algo query/cancel | Mock tested | Unsupported |
+| Other conditional orders, history, modification | Unsupported | Unsupported |
+| Private streaming, spot, wallet | Unsupported | Unsupported |
+
+## Bitget migration
+
+| Legacy V1 operation | Replacement | Status |
+|---|---|---|
+| market/contracts | GET /api/v3/market/instruments | category, new precision fields |
+| market/candles, history-candles | GET /api/v3/market/history-candles | category, interval, unsuffixed symbol, 100/page |
+| account/accounts | GET /api/v2/mix/account/accounts | productType USDT-FUTURES, accountEquity |
+| account/setLeverage | POST /api/v2/mix/account/set-leverage | symbol, productType, marginCoin, leverage |
+| account/setPositionMode | POST /api/v2/mix/account/set-position-mode | posMode replaces holdMode |
+| order/placeOrder | V3 trade/place-order or Classic V2 | Disabled pending mode, order constraints and response tests |
+| order/detail, marginCoinCurrent | V3 trade/order-info, unfilled-orders | Disabled pending schema and cursor tests |
+| order/cancel-order, cancel-all-orders | V3 trade/cancel-order, cancel-all | Disabled pending contracts |
+| position/singlePosition-v2 | V2 position endpoint or UTA position API | Disabled pending hedge-mode and schema validation |
+
+Classic private requests use HMAC SHA256 Base64 with timestamp, method, path,
+query or body. Classic and UTA are different account types. V2 account
+read and leverage endpoints have documented limits of 10 and 5 requests/s/UID.
+No global throttling is implemented.
+
+Sources: [Bitget market](https://www.bitget.com/docs/catalog/market/market-data),
+[Classic accounts](https://www.bitget.com/docs/catalog/classic-contract-account/classic-contract-account),
+[UTA orders](https://www.bitget.com/docs/catalog/trading/order-management),
+[Binance trade](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/trade).
+
+Binance stop-market creation uses POST /fapi/v1/algoOrder, triggerPrice and
+algoId. Query and cancel use GET and DELETE on that endpoint. Algo IDs
+must be passed to the separate algo methods. Other trigger types, hedge
+parameters, reduce-only and close-position options remain unavailable.

@@ -1,5 +1,5 @@
 def symbol_encoder(symbol: str) -> str:
-    return symbol.replace('-', '') + "_UMCBL"
+    return symbol.replace("-", "") + "_UMCBL"
 
 
 def time_frame_encoder(time_frame: int) -> int:

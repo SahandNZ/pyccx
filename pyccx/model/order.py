@@ -23,15 +23,15 @@ class Order:
     def from_binance(data: Dict):
         instance = Order()
 
-        instance.id = data['orderId']
-        instance.symbol = data['symbol']
-        instance.datetime = datetime.fromtimestamp(int(data['time']) / 1000)
-        instance.timestamp = int(int(data['time']) / 1000)
-        instance.type = data['type']
-        instance.status = data['status']
-        instance.side = data['side']
-        instance.volume = float(data['origQty'])
-        instance.price = float(data['price'])
+        instance.id = data["orderId"]
+        instance.symbol = data["symbol"]
+        instance.datetime = datetime.fromtimestamp(int(data["time"]) / 1000)
+        instance.timestamp = int(int(data["time"]) / 1000)
+        instance.type = data["type"]
+        instance.status = data["status"]
+        instance.side = data["side"]
+        instance.volume = float(data["origQty"])
+        instance.price = float(data["price"])
 
         return instance
 
@@ -39,15 +39,15 @@ class Order:
     def from_bitget(data: Dict):
         instance = Order()
 
-        instance.id = data['orderId']
-        instance.symbol = data['symbol']
-        instance.datetime = datetime.fromtimestamp(int(data['cTime']) / 1000)
-        instance.timestamp = int(int(data['cTime']) / 1000)
-        instance.type = data['orderType']
-        instance.status = data['state']
-        instance.side = data['side']
-        instance.volume = float(data['size'])
-        instance.price = float(data['price'])
+        instance.id = data["orderId"]
+        instance.symbol = data["symbol"]
+        instance.datetime = datetime.fromtimestamp(int(data["cTime"]) / 1000)
+        instance.timestamp = int(int(data["cTime"]) / 1000)
+        instance.type = data["orderType"]
+        instance.status = data["state"]
+        instance.side = data["side"]
+        instance.volume = float(data["size"])
+        instance.price = float(data["price"])
 
         return instance
 
@@ -55,14 +55,14 @@ class Order:
     def from_mex(data: Dict):
         instance = Order()
 
-        instance.id = str(data['orderId'])
-        instance.symbol = int(data['symbol'])
+        instance.id = str(data["orderId"])
+        instance.symbol = int(data["symbol"])
         instance.timestamp = instance.datetime.timestamp()
-        instance.datetime = datetime.strptime(data['createTime'], "")
-        instance.type = int(data['orderType'])
-        instance.status = int(data['state'])
-        instance.side = int(data['side'])
-        instance.volume = float(data['volume'])
-        instance.price = float(data['price'])
+        instance.datetime = datetime.strptime(data["createTime"], "")
+        instance.type = int(data["orderType"])
+        instance.status = int(data["state"])
+        instance.side = int(data["side"])
+        instance.volume = float(data["volume"])
+        instance.price = float(data["price"])
 
         return instance

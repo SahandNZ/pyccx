@@ -20,7 +20,11 @@ def future_market_examples(exchange: Exchange, symbol: str, time_frame: TimeFram
     # get market info
     symbol_info = exchange.future.market.get_symbol_info(symbol=symbol)
     print("\t\t- {:<40}".format("Symbols info"))
-    print("\t\t\t- {:<32} {}".format(symbol_info.symbol + " Price precision", symbol_info.price_precision))
+    print(
+        "\t\t\t- {:<32} {}".format(
+            symbol_info.symbol + " Price precision", symbol_info.price_precision
+        )
+    )
 
     # get candles
     candles = exchange.future.market.get_recent_candles(symbol=symbol, time_frame=time_frame)
@@ -57,12 +61,16 @@ def future_trade_examples(exchange: Exchange, symbol: str):
     print("\t\t\t- {:<32} {}".format(f"leverage of {symbol}", leverage))
 
     # post limit order
-    order_id = exchange.future.trade.set_limit_order(symbol=symbol, side=OrderSide.BUY, volume=0.001, price=20000)
+    order_id = exchange.future.trade.set_limit_order(
+        symbol=symbol, side=OrderSide.BUY, volume=0.001, price=20000
+    )
     print("\t\t- Post Limit order")
     print("\t\t\t- {:<32} {}".format("order id", order_id))
 
     # post limit order again
-    order_id = exchange.future.trade.set_limit_order(symbol=symbol, side=OrderSide.BUY, volume=0.001, price=21000)
+    order_id = exchange.future.trade.set_limit_order(
+        symbol=symbol, side=OrderSide.BUY, volume=0.001, price=21000
+    )
     print("\t\t- Post Limit order")
     print("\t\t\t- {:<32} {}".format("order id", order_id))
 
@@ -85,7 +93,9 @@ def future_trade_examples(exchange: Exchange, symbol: str):
     print("\t\t\t- {:<32} {}".format("order id", order_id))
 
     # post market order to open long position
-    order_id = exchange.future.trade.set_market_order(symbol=symbol, side=OrderSide.BUY, volume=0.001)
+    order_id = exchange.future.trade.set_market_order(
+        symbol=symbol, side=OrderSide.BUY, volume=0.001
+    )
     print("\t\t- Post Market order")
     print("\t\t\t- {:<32} {}".format("Buy market order", order_id))
 
@@ -100,7 +110,9 @@ def future_trade_examples(exchange: Exchange, symbol: str):
     print("\t\t\t- {:<32} {}".format("Liquidation price", position.liquidation_price))
 
     # post market order to close long position
-    order_id = exchange.future.trade.set_market_order(symbol=symbol, side=OrderSide.SELL, volume=position.volume)
+    order_id = exchange.future.trade.set_market_order(
+        symbol=symbol, side=OrderSide.SELL, volume=position.volume
+    )
     print("\t\t- Post Market order")
     print("\t\t\t- {:<32} {}".format("Buy market order", order_id))
 

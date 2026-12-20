@@ -1,5 +1,5 @@
 def symbol_encoder(symbol: str) -> str:
-    return symbol.replace('-', '')
+    return symbol.replace("-", "")
 
 
 def time_frame_encoder(time_frame: int) -> int:
@@ -20,6 +20,8 @@ def time_frame_encoder(time_frame: int) -> int:
 
 
 def order_side_encoder(order_side: int) -> str:
+    if order_side not in (1, -1):
+        raise ValueError("Invalid order side")
     return "BUY" if 1 == order_side else "SELL"
 
 

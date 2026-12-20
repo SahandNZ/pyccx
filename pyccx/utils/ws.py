@@ -1,4 +1,5 @@
 """Single-worker websocket transport for replayable subscription messages."""
+
 import logging
 import random
 import ssl

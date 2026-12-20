@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import Dict, Callable, Any
+from typing import Any, Callable, Dict
 
 from pyccx.interface.client import Client
 from pyccx.utils.ws import Websocket
@@ -15,7 +15,9 @@ class WssClient(Client):
 
     def _send(self, payload: str):
         if self.__last_ws is None or 20 <= self.__last_ws_streams_count:
-            self.__last_ws: Websocket = Websocket(url=self._base_url, on_message=self._on_message, socks5=self.__socks5)
+            self.__last_ws: Websocket = Websocket(
+                url=self._base_url, on_message=self._on_message, socks5=self.__socks5
+            )
             self.__last_ws_streams_count = 0
             self._connections.append(self.__last_ws)
 

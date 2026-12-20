@@ -1,14 +1,15 @@
 import math
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import List, Any, Callable
+from typing import Any, Callable, List
+
+from rich.progress import Progress
 
 from pyccx.constant.time_frame import TimeFrame
 from pyccx.interface.https import HttpsClient
 from pyccx.interface.wss import WssClient
 from pyccx.model.candle import Candle
 from pyccx.model.symbol_info import SymbolInfo
-from rich.progress import Progress
 
 
 class Market(ABC):
@@ -42,12 +43,19 @@ class Market(ABC):
         raise NotImplementedError()
 
     @abstractmethod
-    def get_historical_candles(self, symbol: str, time_frame: TimeFrame, start_timestamp: int, stop_timestamp) -> \
-            List[Candle]:
+    def get_historical_candles(
+        self, symbol: str, time_frame: TimeFrame, start_timestamp: int, stop_timestamp
+    ) -> List[Candle]:
         raise NotImplementedError()
 
-    def get_candles(self, symbol: str, time_frame: TimeFrame, start_timestamp: int, stop_timestamp: int = None,
-                    progress: Progress = None):
+    def get_candles(
+        self,
+        symbol: str,
+        time_frame: TimeFrame,
+        start_timestamp: int,
+        stop_timestamp: int = None,
+        progress: Progress = None,
+    ):
         if stop_timestamp is None:
             stop_timestamp = datetime.now().timestamp() // time_frame * time_frame + time_frame
         candles_count = (stop_timestamp - start_timestamp) // time_frame
@@ -72,8 +80,12 @@ class Market(ABC):
                 req_stop = stop_timestamp
 
             if req_start < req_stop:
-                req_candles = self.get_historical_candles(symbol=symbol, time_frame=time_frame,
-                                                          start_timestamp=req_start, stop_timestamp=req_stop)
+                req_candles = self.get_historical_candles(
+                    symbol=symbol,
+                    time_frame=time_frame,
+                    start_timestamp=req_start,
+                    stop_timestamp=req_stop,
+                )
                 candles.extend(req_candles)
 
             # update progress bar
@@ -83,7 +95,9 @@ class Market(ABC):
         return candles
 
     @abstractmethod
-    def subscribe_candles(self, symbol: str, time_frame: TimeFrame, on_message: Callable[[Candle], Any]):
+    def subscribe_candles(
+        self, symbol: str, time_frame: TimeFrame, on_message: Callable[[Candle], Any]
+    ):
         raise NotImplementedError()
 
     def join_wss(self):

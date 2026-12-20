@@ -22,15 +22,15 @@ class Position:
     def from_binance(data: Dict):
         instance = Position()
 
-        instance.symbol = data['symbol']
-        instance.side = np.sign(float(data['positionAmt']))
-        instance.type = data['marginType']
+        instance.symbol = data["symbol"]
+        instance.side = np.sign(float(data["positionAmt"]))
+        instance.type = data["marginType"]
         instance.margin = None
-        instance.volume = abs(float(data['positionAmt']))
-        instance.entry_price = float(data['entryPrice'])
-        instance.profit = float(data['unRealizedProfit'])
-        instance.leverage = float(data['leverage'])
-        instance.liquidation_price = float(data['liquidationPrice'])
+        instance.volume = abs(float(data["positionAmt"]))
+        instance.entry_price = float(data["entryPrice"])
+        instance.profit = float(data["unRealizedProfit"])
+        instance.leverage = float(data["leverage"])
+        instance.liquidation_price = float(data["liquidationPrice"])
 
         return instance
 
@@ -41,18 +41,26 @@ class Position:
         elif 1 == len(data):
             data = data[0]
         else:
-            data = data[0] if float(data[1]['available']) <= float(data[0]['available']) else data[1]
+            data = (
+                data[0] if float(data[1]["available"]) <= float(data[0]["available"]) else data[1]
+            )
 
         instance = Position()
 
-        instance.symbol = data['symbol']
-        instance.side = data['holdSide']
-        instance.type = data['marginMode']
-        instance.margin = float(data['margin'])
-        instance.volume = float(data['available'])
-        instance.entry_price = float(data['averageOpenPrice']) if data['averageOpenPrice'] is not None else None
-        instance.profit = float(data['unrealizedPL']) if data['averageOpenPrice'] is not None else None
-        instance.leverage = float(data['leverage'])
-        instance.liquidation_price = float(data['liquidationPrice']) if data['averageOpenPrice'] is not None else None
+        instance.symbol = data["symbol"]
+        instance.side = data["holdSide"]
+        instance.type = data["marginMode"]
+        instance.margin = float(data["margin"])
+        instance.volume = float(data["available"])
+        instance.entry_price = (
+            float(data["averageOpenPrice"]) if data["averageOpenPrice"] is not None else None
+        )
+        instance.profit = (
+            float(data["unrealizedPL"]) if data["averageOpenPrice"] is not None else None
+        )
+        instance.leverage = float(data["leverage"])
+        instance.liquidation_price = (
+            float(data["liquidationPrice"]) if data["averageOpenPrice"] is not None else None
+        )
 
         return instance

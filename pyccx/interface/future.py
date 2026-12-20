@@ -16,4 +16,3 @@ class Future(ABC):
     @property
     def trade(self) -> Trade:
         return self.__trade
-

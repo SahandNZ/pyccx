@@ -1,0 +1,26 @@
+name: SDK checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e '.[dev]'
+      - run: ruff check pyccx tests examples
+      - run: ruff format --check pyccx tests examples
+      - run: pytest --cov=pyccx
+      - run: python -m build
+      - run: |
+          python -m venv /tmp/wheel-check
+          /tmp/wheel-check/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/wheel-check/bin/python -c 'from pyccx.interface.exchange import Exchange; Exchange("binance").close(); Exchange("bitget").close()'

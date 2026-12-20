@@ -24,22 +24,26 @@ def run_examples(exchange: Exchange, symbol: str, time_frame: TimeFrame):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--print-ping', action='store_true')
-    parser.add_argument('--run-examples', action='store_true')
-    parser.add_argument('--time-frame', action='store', type=int, required=False, default=60)
-    parser.add_argument('--symbol', action='store', type=str, required=False, default='BTC-USDT')
-    parser.add_argument('--data-root', action='store', type=str, required=False, default="./../../data")
-    parser.add_argument('--config-path', action='store', type=str, required=False, default="./../config.json")
+    parser.add_argument("--print-ping", action="store_true")
+    parser.add_argument("--run-examples", action="store_true")
+    parser.add_argument("--time-frame", action="store", type=int, required=False, default=60)
+    parser.add_argument("--symbol", action="store", type=str, required=False, default="BTC-USDT")
+    parser.add_argument(
+        "--data-root", action="store", type=str, required=False, default="./../../data"
+    )
+    parser.add_argument(
+        "--config-path", action="store", type=str, required=False, default="./../config.json"
+    )
     args = parser.parse_args()
 
     print(os.path.curdir)
 
     if args.data_root is not None:
-        os.environ['DATA_ROOT'] = args.data_root
+        os.environ["DATA_ROOT"] = args.data_root
 
-    with open(args.config_path, 'r') as file:
+    with open(args.config_path, "r") as file:
         config_data = json.load(file)
-    exchange = Exchange.from_config(config_data['pyccx'])
+    exchange = Exchange.from_config(config_data["pyccx"])
 
     if args.print_ping:
         print_ping(exchange)
@@ -47,6 +51,6 @@ def main():
         run_examples(exchange=exchange, symbol=args.symbol, time_frame=args.time_frame)
 
 
-if __name__ == '__main__':
-    sys.path.append('..')
+if __name__ == "__main__":
+    sys.path.append("..")
     main()

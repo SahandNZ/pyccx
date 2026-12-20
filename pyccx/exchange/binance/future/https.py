@@ -12,21 +12,39 @@ from pyccx.interface.https import HttpsClient
 
 
 class BinanceFutureHttpsClient(HttpsClient):
-    def __init__(self, key: str = None, secret_key: str = None, proxies: Dict[str, str] = None, timeout=(5, 30)):
-        super().__init__(base_url='https://fapi.binance.com', key=key, secret_key=secret_key, proxies=proxies, timeout=timeout)
+    def __init__(
+        self,
+        key: str = None,
+        secret_key: str = None,
+        proxies: Dict[str, str] = None,
+        timeout=(5, 30),
+    ):
+        super().__init__(
+            base_url="https://fapi.binance.com",
+            key=key,
+            secret_key=secret_key,
+            proxies=proxies,
+            timeout=timeout,
+        )
 
     def sign(self, method: str, endpoint: str, params: Dict, request_time: int) -> str:
         to_sign = parse.urlencode(params)
-        return hmac.new(self._secret_key.encode(), msg=to_sign.encode(), digestmod=hashlib.sha256).hexdigest()
+        return hmac.new(
+            self._secret_key.encode(), msg=to_sign.encode(), digestmod=hashlib.sha256
+        ).hexdigest()
 
-    def prepare(self, method: str, endpoint: str, params: Dict, sign: bool) -> Tuple[Dict, Dict, Dict]:
+    def prepare(
+        self, method: str, endpoint: str, params: Dict, sign: bool
+    ) -> Tuple[Dict, Dict, Dict]:
         request_time = int(datetime.now().timestamp() * 1000)
         headers = {}
         params = dict(params or {})
         if sign:
             headers["X-MBX-APIKEY"] = self._key
             params["timestamp"] = request_time
-            params["signature"] = self.sign(method=method, endpoint=endpoint, params=params, request_time=request_time)
+            params["signature"] = self.sign(
+                method=method, endpoint=endpoint, params=params, request_time=request_time
+            )
 
         return headers, params, {}
 

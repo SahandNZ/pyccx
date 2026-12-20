@@ -7,7 +7,7 @@ from rich.progress import Progress
 
 from pyccx.constant.time_frame import TimeFrame
 from pyccx.data.local import LocalData
-from pyccx.defaults import BASE_TIME_FRAME, PROXIES, CANDLE_DIR
+from pyccx.defaults import BASE_TIME_FRAME, CANDLE_DIR, PROXIES
 from pyccx.interface.exchange import Exchange
 from pyccx.model.candle import Candle
 from pyccx.utils import resample_time_frame
@@ -23,13 +23,19 @@ def load_dataframe(symbol: str, time_frame: TimeFrame, update: bool = False) -> 
     else:
         sdf = __LOCAL_DATA.load_dataframe(symbol=symbol, time_frame=BASE_TIME_FRAME)
 
-    df = resample_time_frame(tohlcv=sdf, source_timeframe=BASE_TIME_FRAME, destination_timeframe=time_frame)
+    df = resample_time_frame(
+        tohlcv=sdf, source_timeframe=BASE_TIME_FRAME, destination_timeframe=time_frame
+    )
 
     return df
 
 
-def load_dataframes_dict(symbols: List[str], time_frames: List[TimeFrame], update: bool = False,
-                         progress: Progress = None) -> Dict[Tuple[str, int], pd.DataFrame]:
+def load_dataframes_dict(
+    symbols: List[str],
+    time_frames: List[TimeFrame],
+    update: bool = False,
+    progress: Progress = None,
+) -> Dict[Tuple[str, int], pd.DataFrame]:
     items = list(itertools.product(symbols, time_frames))
 
     if progress is not None:

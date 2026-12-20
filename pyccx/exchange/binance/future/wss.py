@@ -1,12 +1,17 @@
 import json
-from typing import Dict, Callable, Any
+from typing import Any, Callable, Dict
 
 from pyccx.interface.wss import WssClient
 
 
 class BinanceFutureWssClient(WssClient):
     def __init__(self, key: str = None, secret_key: str = None, proxies: Dict[str, str] = None):
-        super().__init__(base_url="wss://fstream.binance.com/stream", key=key, secret_key=secret_key, proxies=proxies)
+        super().__init__(
+            base_url="wss://fstream.binance.com/stream",
+            key=key,
+            secret_key=secret_key,
+            proxies=proxies,
+        )
 
         self._stream_to_on_message: Dict[str, Callable[[str], Any]] = {}
 

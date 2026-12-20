@@ -3,16 +3,25 @@ from typing import Dict, Tuple
 from urllib import parse
 
 import requests
+from requests import Response
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from pyccx.exceptions import (ConfigurationError, AuthenticationError, NetworkError, RequestTimeoutError, RateLimitError, InvalidResponseError)
-from requests import Response
 
+from pyccx.exceptions import (
+    AuthenticationError,
+    ConfigurationError,
+    InvalidResponseError,
+    NetworkError,
+    RateLimitError,
+    RequestTimeoutError,
+)
 from pyccx.interface.client import Client
 
 
 class HttpsClient(Client):
-    def __init__(self, base_url: str, key: str, secret_key: str, proxies: Dict[str, str], timeout=(5, 30)):
+    def __init__(
+        self, base_url: str, key: str, secret_key: str, proxies: Dict[str, str], timeout=(5, 30)
+    ):
         super().__init__(base_url, key, secret_key, proxies)
         self.timeout = timeout
         self.session = requests.Session()
@@ -33,7 +42,9 @@ class HttpsClient(Client):
         raise NotImplementedError()
 
     @abstractmethod
-    def prepare(self, method: str, endpoint: str, params: Dict, sign: bool) -> Tuple[Dict, Dict, Dict]:
+    def prepare(
+        self, method: str, endpoint: str, params: Dict, sign: bool
+    ) -> Tuple[Dict, Dict, Dict]:
         raise NotImplementedError()
 
     @abstractmethod
@@ -51,9 +62,14 @@ class HttpsClient(Client):
         for attempt in range(attempts):
             try:
                 response = self.session.request(
-                    method, url, headers=headers, params=params,
-                    proxies=self._proxies, timeout=self.timeout,
-                    allow_redirects=False, **body
+                    method,
+                    url,
+                    headers=headers,
+                    params=params,
+                    proxies=self._proxies,
+                    timeout=self.timeout,
+                    allow_redirects=False,
+                    **body,
                 )
             except requests.Timeout:
                 if attempt + 1 == attempts:
@@ -70,13 +86,14 @@ class HttpsClient(Client):
                     except ValueError:
                         raise InvalidResponseError("Invalid exchange response") from None
             import time
-            time.sleep(0.25 * 2 ** attempt)
+
+            time.sleep(0.25 * 2**attempt)
 
     def get(self, endpoint: str, params: Dict = None, sign: bool = False):
-        return self.__request(method='GET', endpoint=endpoint, params=params, sign=sign)
+        return self.__request(method="GET", endpoint=endpoint, params=params, sign=sign)
 
     def post(self, endpoint: str, params: Dict = None, sign: bool = False):
-        return self.__request(method='POST', endpoint=endpoint, params=params, sign=sign)
+        return self.__request(method="POST", endpoint=endpoint, params=params, sign=sign)
 
     def delete(self, endpoint: str, params: Dict = None, sign: bool = False):
-        return self.__request(method='DELETE', endpoint=endpoint, params=params, sign=sign)
+        return self.__request(method="DELETE", endpoint=endpoint, params=params, sign=sign)

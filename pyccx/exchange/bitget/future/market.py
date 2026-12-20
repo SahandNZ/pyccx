@@ -1,4 +1,5 @@
 """Bitget public market data using the documented V3 endpoints."""
+
 from time import time
 
 from pyccx.exceptions import UnsupportedOperationError
@@ -37,24 +38,47 @@ class BitgetFutureMarket(Market):
 
     def get_recent_candles(self, symbol, time_frame):
         stop = int(time()) // time_frame * time_frame + time_frame
-        return self.get_historical_candles(symbol, time_frame, stop - self.max_candles * time_frame, stop)
+        return self.get_historical_candles(
+            symbol, time_frame, stop - self.max_candles * time_frame, stop
+        )
 
     def get_historical_candles(self, symbol, time_frame, start_timestamp, stop_timestamp):
-        intervals = {60: "1m", 180: "3m", 300: "5m", 900: "15m", 1800: "30m",
-                     3600: "1H", 14400: "4H", 21600: "6H", 43200: "12H", 86400: "1D"}
+        intervals = {
+            60: "1m",
+            180: "3m",
+            300: "5m",
+            900: "15m",
+            1800: "30m",
+            3600: "1H",
+            14400: "4H",
+            21600: "6H",
+            43200: "12H",
+            86400: "1D",
+        }
         if time_frame not in intervals:
             raise UnsupportedOperationError("Bitget interval unavailable")
         limit = min(self.max_candles, (stop_timestamp - start_timestamp) // time_frame)
         if limit <= 0:
             return []
-        rows = self._https.get("/api/v3/market/history-candles", {
-            "category": "USDT-FUTURES", "symbol": symbol.replace("-", ""),
-            "interval": intervals[time_frame], "startTime": str(int(start_timestamp * 1000)),
-            "endTime": str(int(stop_timestamp * 1000)), "limit": str(int(limit)),
-        })
-        return sorted((Candle.from_bitget(row) for row in rows
-                       if start_timestamp <= int(row[0]) / 1000 < stop_timestamp),
-                      key=lambda item: item.timestamp)
+        rows = self._https.get(
+            "/api/v3/market/history-candles",
+            {
+                "category": "USDT-FUTURES",
+                "symbol": symbol.replace("-", ""),
+                "interval": intervals[time_frame],
+                "startTime": str(int(start_timestamp * 1000)),
+                "endTime": str(int(stop_timestamp * 1000)),
+                "limit": str(int(limit)),
+            },
+        )
+        return sorted(
+            (
+                Candle.from_bitget(row)
+                for row in rows
+                if start_timestamp <= int(row[0]) / 1000 < stop_timestamp
+            ),
+            key=lambda item: item.timestamp,
+        )
 
     def subscribe_candles(self, symbol, time_frame, on_message):
         raise UnsupportedOperationError("Bitget streaming unavailable")

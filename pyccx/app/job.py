@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Callable, Dict
-from typing import List
+from typing import Callable, Dict, List
 
 from apscheduler.job import Job as APSJob
+
 from pyccx.app.context import Context
 
 

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List
 
 import pandas as pd
@@ -20,7 +20,7 @@ class Candle:
         instance = Candle()
 
         instance.timestamp = int(int(data[0]) / 1000)
-        instance.datetime = datetime.fromtimestamp(instance.timestamp)
+        instance.datetime = datetime.fromtimestamp(instance.timestamp, timezone.utc)
         instance.open = float(data[1])
         instance.high = float(data[2])
         instance.low = float(data[3])
@@ -34,8 +34,8 @@ class Candle:
     def from_binance_ws(data: Dict):
         instance = Candle()
 
-        instance.timestamp = data["t"] / 1000
-        instance.datetime = datetime.fromtimestamp(instance.timestamp)
+        instance.timestamp = int(data["t"]) // 1000
+        instance.datetime = datetime.fromtimestamp(instance.timestamp, timezone.utc)
         instance.open = float(data["o"])
         instance.high = float(data["h"])
         instance.low = float(data["l"])
@@ -50,7 +50,7 @@ class Candle:
         instance = Candle()
 
         instance.timestamp = int(int(data[0]) / 1000)
-        instance.datetime = datetime.fromtimestamp(instance.timestamp)
+        instance.datetime = datetime.fromtimestamp(instance.timestamp, timezone.utc)
         instance.open = float(data[1])
         instance.high = float(data[2])
         instance.low = float(data[3])
@@ -62,10 +62,10 @@ class Candle:
     @staticmethod
     def from_csv(path: str) -> List:
         candles = []
-        with open(path, 'r') as file:
+        with open(path, "r") as file:
             lines = file.readlines()
             for line in lines[1:]:
-                tokens = line.replace("\n", "").split(',')
+                tokens = line.replace("\n", "").split(",")
                 candle = Candle.from_list(tokens)
                 candles.append(candle)
 
@@ -74,25 +74,29 @@ class Candle:
     @staticmethod
     def to_csv(candles: List, path: str, mode: str):
         with open(path, mode) as file:
-            if 'w' in mode:
+            if "w" in mode:
                 file.write(Candle.csv_header())
             for candle in candles:
-                line = ','.join(str(item) for item in candle.to_list()) + '\n'
+                line = ",".join(str(item) for item in candle.to_list()) + "\n"
                 file.write(line)
 
     @staticmethod
     def to_dataframe(candles: List) -> pd.DataFrame:
         data = [candle.to_list() for candle in candles]
-        columns = ['timestamp', 'open', 'high', 'low', 'close', 'volume', 'trade']
+        columns = ["timestamp", "open", "high", "low", "close", "volume", "trade"]
         df = pd.DataFrame(data=data, columns=columns)
-        df.insert(0, 'datetime', [datetime.fromtimestamp(timestamp) for timestamp in df.timestamp])
-        df = df.set_index('timestamp')
+        df.insert(
+            0,
+            "datetime",
+            [datetime.fromtimestamp(timestamp, timezone.utc) for timestamp in df.timestamp],
+        )
+        df = df.set_index("timestamp")
 
         return df
 
     @staticmethod
     def csv_header():
-        return 'timestamp,open,high,low,close,volume,trade\n'
+        return "timestamp,open,high,low,close,volume,trade\n"
 
     @staticmethod
     def load_dataframe(path: str) -> pd.DataFrame:
@@ -103,13 +107,13 @@ class Candle:
         instance = Candle()
 
         instance.timestamp = int(data[0])
-        instance.datetime = datetime.fromtimestamp(instance.timestamp)
+        instance.datetime = datetime.fromtimestamp(instance.timestamp, timezone.utc)
         instance.open = float(data[1])
         instance.high = float(data[2])
         instance.low = float(data[3])
         instance.close = float(data[4])
         instance.volume = float(data[5])
-        instance.trade = int(data[6])
+        instance.trade = None if data[6] in (None, "None", "") else int(data[6])
 
         return instance
 

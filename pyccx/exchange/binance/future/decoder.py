@@ -17,15 +17,15 @@ def order_type_decoder(order_type: str) -> int:
 
 
 def order_status_decoder(order_status: str) -> int:
-    if 'NEW' == order_status:
+    if "NEW" == order_status:
         return OrderStatus.OPEN
-    elif 'PARTIALLY_FILLED' == order_status:
+    elif "PARTIALLY_FILLED" == order_status:
         return OrderStatus.PARTIALLY_FILLED
-    elif 'FILLED' == order_status:
+    elif "FILLED" == order_status:
         return OrderStatus.FILLED
     else:
         return OrderStatus.CANCELED
 
 
 def position_side_decoder(position_side: str) -> int:
-    return PositionSide.LONG if 'LONG' == position_side else PositionSide.SHORT
+    return PositionSide.LONG if "LONG" == position_side else PositionSide.SHORT

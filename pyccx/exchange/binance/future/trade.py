@@ -1,6 +1,5 @@
 from typing import List
 
-from pyccx.constant.hedge_mode import HedgeMode
 from pyccx.exchange.binance.future.decorator import *
 from pyccx.interface.https import HttpsClient
 from pyccx.interface.trade import Trade
@@ -17,7 +16,7 @@ class BinanceFutureTrade(Trade):
     def get_balance(self) -> Balance:
         endpoint = "/fapi/v2/balance"
         response = self._https.get(endpoint=endpoint, sign=True)
-        response = [item for item in response if 'USDT' == item['asset']][0]
+        response = [item for item in response if "USDT" == item["asset"]][0]
         balance = Balance.from_binance(response)
         return balance
 
@@ -26,7 +25,7 @@ class BinanceFutureTrade(Trade):
         endpoint = "/fapi/v2/positionRisk"
         params = {"symbol": symbol}
         response = self._https.get(endpoint=endpoint, params=params, sign=True)
-        leverage = response[0]['leverage']
+        leverage = response[0]["leverage"]
         return leverage
 
     @symbol_decorator
@@ -34,7 +33,7 @@ class BinanceFutureTrade(Trade):
         endpoint = "/fapi/v1/leverage"
         params = {"symbol": symbol, "leverage": leverage}
         response = self._https.post(endpoint=endpoint, params=params, sign=True)
-        leverage = response['leverage']
+        leverage = response["leverage"]
         return leverage
 
     @symbol_decorator
@@ -72,30 +71,61 @@ class BinanceFutureTrade(Trade):
     @order_side_decorator
     def set_limit_order(self, symbol: str, side: OrderSide, volume: float, price: float) -> str:
         endpoint = "/fapi/v1/order"
-        params = {"symbol": symbol, "side": side, "type": "LIMIT", "quantity": volume, "price": price,
-                  "timeInForce": "GTC"}
+        params = {
+            "symbol": symbol,
+            "side": side,
+            "type": "LIMIT",
+            "quantity": volume,
+            "price": price,
+            "timeInForce": "GTC",
+        }
         response = self._https.post(endpoint=endpoint, params=params, sign=True)
         order_id = response["orderId"]
         return order_id
 
     @symbol_decorator
     @order_side_decorator
-    def set_stop_market_order(self, symbol: str, side: OrderSide, volume: float, stop_price: float) -> str:
-        from pyccx.exceptions import UnsupportedOperationError
-        raise UnsupportedOperationError("Conditional orders require algo API migration")
+    def set_stop_market_order(
+        self, symbol: str, side: OrderSide, volume: float, stop_price: float
+    ) -> str:
+        from decimal import Decimal
+
+        for value in (volume, stop_price):
+            number = Decimal(str(value))
+            if not number.is_finite() or number <= 0:
+                raise ValueError("Quantity and trigger price must be positive")
+        response = self._https.post(
+            "/fapi/v1/algoOrder",
+            {
+                "algoType": "CONDITIONAL",
+                "symbol": symbol,
+                "side": side,
+                "type": "STOP_MARKET",
+                "quantity": format(Decimal(str(volume)), "f"),
+                "triggerPrice": format(Decimal(str(stop_price)), "f"),
+            },
+            sign=True,
+        )
+        return str(response["algoId"])
+
+    def get_algo_order(self, algo_id):
+        return self._https.get("/fapi/v1/algoOrder", {"algoId": algo_id}, sign=True)
+
+    def cancel_algo_order(self, algo_id):
+        return self._https.delete("/fapi/v1/algoOrder", {"algoId": algo_id}, sign=True)
 
     @symbol_decorator
     def cancel_order(self, symbol: str, order_id: str) -> bool:
         endpoint = "/fapi/v1/order"
         params = {"symbol": symbol, "orderId": order_id}
-        response = self._https.delete(endpoint=endpoint, params=params, sign=True)
+        self._https.delete(endpoint=endpoint, params=params, sign=True)
         return True
 
     @symbol_decorator
     def cancel_all_orders(self, symbol: str) -> bool:
         endpoint = "/fapi/v1/allOpenOrders"
         params = {"symbol": symbol}
-        response = self._https.delete(endpoint=endpoint, params=params, sign=True)
+        self._https.delete(endpoint=endpoint, params=params, sign=True)
         return True
 
     @symbol_decorator

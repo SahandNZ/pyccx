@@ -1,7 +1,7 @@
 import copy
 import itertools
 from datetime import datetime
-from typing import List, Dict, Tuple
+from typing import Dict, List, Tuple
 
 import pandas as pd
 
@@ -13,11 +13,15 @@ from pyccx.model.candle import Candle
 
 
 class LiveData:
-    def __init__(self, exchange: Exchange, symbols: str, time_frames: TimeFrame, candles_count: int = None):
+    def __init__(
+        self, exchange: Exchange, symbols: str, time_frames: TimeFrame, candles_count: int = None
+    ):
         self.__exchange: Exchange = exchange
         self.__symbols: List[str] = symbols
         self.__time_frames: List[TimeFrame] = time_frames
-        self.__pairs: List[Tuple[str, TimeFrame]] = list(itertools.product(self.symbols, self.time_frames))
+        self.__pairs: List[Tuple[str, TimeFrame]] = list(
+            itertools.product(self.symbols, self.time_frames)
+        )
 
         self.__local_data: LocalData = LocalData(exchange=exchange, candles_count=candles_count)
         self.__local_candles_dict: Dict[Tuple[str, TimeFrame], List[Candle]] = {}
@@ -52,8 +56,9 @@ class LiveData:
 
         return df
 
-    def get_dataframes_dict(self, symbols: List[str], time_frames: List[TimeFrame]) \
-            -> Dict[Tuple[str, int], pd.DataFrame]:
+    def get_dataframes_dict(
+        self, symbols: List[str], time_frames: List[TimeFrame]
+    ) -> Dict[Tuple[str, int], pd.DataFrame]:
         df_dict = {}
         for symbol, time_frame in itertools.product(symbols, time_frames):
             df_dict[(symbol, time_frame)] = self.get_dataframe(symbol=symbol, time_frame=time_frame)
@@ -68,16 +73,26 @@ class LiveData:
             else:
                 local_candle = self.__local_candles_dict[(symbol, time_frame)]
                 current_timestamp = datetime.now().timestamp()
-                update_timestamp = local_candle[-1].timestamp + time_frame * int(self.market.max_candles * 0.95)
+                update_timestamp = local_candle[-1].timestamp + time_frame * int(
+                    self.market.max_candles * 0.95
+                )
                 if update_timestamp < current_timestamp:
                     local_candle = self.__local_data.download_candles(symbol, time_frame)
                 self.__local_candles_dict[(symbol, time_frame)] = local_candle
 
-    def _refine_new_candles(self, symbol: str, time_frame: TimeFrame, start_timestamp: int) -> List[Candle]:
+    def _refine_new_candles(
+        self, symbol: str, time_frame: TimeFrame, start_timestamp: int
+    ) -> List[Candle]:
         return self.market.get_candles(symbol, time_frame, start_timestamp)
 
-    def _check_new_candles(self, symbol: str, time_frame: TimeFrame, candles: List[Candle], start_timestamp: int,
-                           stop_timestamp: int) -> List[Candle]:
+    def _check_new_candles(
+        self,
+        symbol: str,
+        time_frame: TimeFrame,
+        candles: List[Candle],
+        start_timestamp: int,
+        stop_timestamp: int,
+    ) -> List[Candle]:
         if start_timestamp != candles[0].timestamp or stop_timestamp != candles[-1].timestamp:
             return self._refine_new_candles(symbol, time_frame, start_timestamp)
         else:
@@ -98,7 +113,9 @@ class LiveData:
             if last_live_candle_timestamp < stop_timestamp:
                 start_timestamp = last_local_candle_timestamp + time_frame
                 new_candles = self.market.get_candles(symbol, time_frame, start_timestamp)
-                new_candles = self._check_new_candles(symbol, time_frame, new_candles, start_timestamp, stop_timestamp)
+                new_candles = self._check_new_candles(
+                    symbol, time_frame, new_candles, start_timestamp, stop_timestamp
+                )
                 live_candles = local_candles + new_candles
                 self.__live_candles_dict[(symbol, time_frame)] = live_candles
 

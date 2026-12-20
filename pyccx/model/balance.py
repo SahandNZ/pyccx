@@ -1,20 +1,21 @@
+from decimal import Decimal
 from typing import Dict
 
 
 class Balance:
     def __init__(self):
         self.asset: str = None
-        self.total: float = None
-        self.available: float = None
-        self.frozen: float = None
+        self.total: Decimal = None
+        self.available: Decimal = None
+        self.frozen: Decimal = None
 
     @staticmethod
     def from_binance(data: Dict):
         instance = Balance()
 
-        instance.asset = data['asset']
-        instance.total = round(float(data['balance']), 2)
-        instance.available = round(float(data['availableBalance']), 2)
+        instance.asset = data["asset"]
+        instance.total = Decimal(str(data["balance"]))
+        instance.available = Decimal(str(data["availableBalance"]))
 
         return instance
 
@@ -22,9 +23,9 @@ class Balance:
     def from_bitget(data: Dict):
         instance = Balance()
 
-        instance.asset = data['marginCoin']
-        instance.available = round(float(data['available']), 2)
-        instance.frozen = round(float(data['locked']), 2)
+        instance.asset = data["marginCoin"]
+        instance.available = Decimal(str(data["available"]))
+        instance.frozen = Decimal(str(data["locked"]))
 
         return instance
 
@@ -32,9 +33,9 @@ class Balance:
     def from_mexc(data: Dict):
         instance = Balance()
 
-        instance.asset = data['currency']
-        instance.available = round(float(data['availableBalance']), 2)
-        instance.frozen = round(float(data['frozenBalance']), 2)
-        instance.margin = round(float(data['positionMargin']), 2)
+        instance.asset = data["currency"]
+        instance.available = Decimal(str(data["availableBalance"]))
+        instance.frozen = Decimal(str(data["frozenBalance"]))
+        instance.margin = Decimal(str(data["positionMargin"]))
 
         return instance

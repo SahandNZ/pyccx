@@ -14,20 +14,24 @@ def print_on_message(symbol: str, time_frame: int, candle: Candle):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config-path', action='store', type=str, required=False, default="./../config.json")
+    parser.add_argument(
+        "--config-path", action="store", type=str, required=False, default="./../config.json"
+    )
     args = parser.parse_args()
 
-    with open(args.config_path, 'r') as file:
+    with open(args.config_path, "r") as file:
         config_data = json.load(file)
 
-    app = Application.from_dict(config_data['pyccx'])
+    app = Application.from_dict(config_data["pyccx"])
     for s, tf in itertools.product(app.context.symbols, app.context.time_frames):
         on_message = functools.partial(print_on_message, s, tf)
-        app.context.exchange.future.market.subscribe_candles(symbol=s, time_frame=tf, on_message=on_message)
+        app.context.exchange.future.market.subscribe_candles(
+            symbol=s, time_frame=tf, on_message=on_message
+        )
 
     app.context.exchange.future.market.join_wss()
 
 
-if __name__ == '__main__':
-    sys.path.append('../..')
+if __name__ == "__main__":
+    sys.path.append("../..")
     main()

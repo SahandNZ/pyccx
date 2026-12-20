@@ -1,4 +1,5 @@
 """Bitget streaming is currently unavailable."""
+
 from pyccx.exceptions import UnsupportedOperationError
 from pyccx.interface.wss import WssClient
 

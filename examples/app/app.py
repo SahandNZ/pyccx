@@ -16,21 +16,29 @@ def callback(context: Context, sleep: int):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--data-root', action='store', type=str, required=False, default='./../../data/')
-    parser.add_argument('--config-path', action='store', type=str, required=False, default="./../config.json")
+    parser.add_argument(
+        "--data-root", action="store", type=str, required=False, default="./../../data/"
+    )
+    parser.add_argument(
+        "--config-path", action="store", type=str, required=False, default="./../config.json"
+    )
     args = parser.parse_args()
 
     if args.data_root is not None:
-        os.environ['DATA_ROOT'] = args.data_root
+        os.environ["DATA_ROOT"] = args.data_root
 
-    with open(args.config_path, 'r') as file:
+    with open(args.config_path, "r") as file:
         config_data = json.load(file)
 
-    app = Application.from_dict(config_data['pyccx'])
-    app.job_queue.run_repeating(callback=callback, kwargs={"sleep": 5}, interval=10, when='open', misfire_grace_time=2)
-    app.job_queue.run_repeating(callback=callback, kwargs={"sleep": 2}, interval=10, when='open', misfire_grace_time=2)
+    app = Application.from_dict(config_data["pyccx"])
+    app.job_queue.run_repeating(
+        callback=callback, kwargs={"sleep": 5}, interval=10, when="open", misfire_grace_time=2
+    )
+    app.job_queue.run_repeating(
+        callback=callback, kwargs={"sleep": 2}, interval=10, when="open", misfire_grace_time=2
+    )
     app.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
