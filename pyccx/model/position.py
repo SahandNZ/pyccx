@@ -1,6 +1,5 @@
+from decimal import Decimal
 from typing import Dict
-
-import numpy as np
 
 from pyccx.constant.position_side import PositionSide
 from pyccx.constant.position_type import PositionType
@@ -11,26 +10,26 @@ class Position:
         self.symbol: str = None
         self.side: PositionSide = None
         self.type: PositionType = None
-        self.margin: float = None
-        self.volume: float = None
-        self.entry_price: float = None
-        self.profit: float = None
+        self.margin: Decimal = None
+        self.volume: Decimal = None
+        self.entry_price: Decimal = None
+        self.profit: Decimal = None
         self.leverage: int = None
-        self.liquidation_price: float = None
+        self.liquidation_price: Decimal = None
 
     @staticmethod
     def from_binance(data: Dict):
         instance = Position()
 
         instance.symbol = data["symbol"]
-        instance.side = np.sign(float(data["positionAmt"]))
+        instance.side = (Decimal(data["positionAmt"]) > 0) - (Decimal(data["positionAmt"]) < 0)
         instance.type = data["marginType"]
         instance.margin = None
-        instance.volume = abs(float(data["positionAmt"]))
-        instance.entry_price = float(data["entryPrice"])
-        instance.profit = float(data["unRealizedProfit"])
-        instance.leverage = float(data["leverage"])
-        instance.liquidation_price = float(data["liquidationPrice"])
+        instance.volume = abs(Decimal(str(data["positionAmt"])))
+        instance.entry_price = Decimal(str(data["entryPrice"]))
+        instance.profit = Decimal(str(data["unRealizedProfit"]))
+        instance.leverage = int(data["leverage"])
+        instance.liquidation_price = Decimal(str(data["liquidationPrice"]))
 
         return instance
 
@@ -50,17 +49,17 @@ class Position:
         instance.symbol = data["symbol"]
         instance.side = data["holdSide"]
         instance.type = data["marginMode"]
-        instance.margin = float(data["margin"])
-        instance.volume = float(data["available"])
+        instance.margin = Decimal(str(data["margin"]))
+        instance.volume = Decimal(str(data["available"]))
         instance.entry_price = (
-            float(data["averageOpenPrice"]) if data["averageOpenPrice"] is not None else None
+            Decimal(str(data["averageOpenPrice"])) if data["averageOpenPrice"] is not None else None
         )
         instance.profit = (
-            float(data["unrealizedPL"]) if data["averageOpenPrice"] is not None else None
+            Decimal(str(data["unrealizedPL"])) if data["averageOpenPrice"] is not None else None
         )
-        instance.leverage = float(data["leverage"])
+        instance.leverage = int(data["leverage"])
         instance.liquidation_price = (
-            float(data["liquidationPrice"]) if data["averageOpenPrice"] is not None else None
+            Decimal(str(data["liquidationPrice"])) if data["averageOpenPrice"] is not None else None
         )
 
         return instance

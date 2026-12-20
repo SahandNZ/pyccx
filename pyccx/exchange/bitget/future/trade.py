@@ -6,10 +6,13 @@ from pyccx.constant.hedge_mode import HedgeMode
 from pyccx.constant.order_side import OrderSide
 from pyccx.constant.order_status import OrderStatus
 from pyccx.constant.order_type import OrderType
+from pyccx.constant.position_side import PositionSide
+from pyccx.constant.position_type import PositionType
 from pyccx.exceptions import InvalidResponseError, UnsupportedOperationError
 from pyccx.interface.trade import Trade
 from pyccx.model.balance import Balance
 from pyccx.model.order import Order
+from pyccx.model.position import Position
 
 
 class BitgetFutureTrade(Trade):
@@ -163,8 +166,71 @@ class BitgetFutureTrade(Trade):
         )
         return str(response["orderId"]) == str(order_id)
 
-    get_leverage = _unsupported
+    def get_account(self, symbol):
+        return self._https.get(
+            "/api/v2/mix/account/account",
+            {
+                "symbol": symbol.replace("-", ""),
+                "productType": "USDT-FUTURES",
+                "marginCoin": "USDT",
+            },
+            sign=True,
+        )
+
+    def get_leverage(self, symbol):
+        account = self.get_account(symbol)
+        if account["marginMode"] == "crossed":
+            return int(account["crossedMarginLeverage"])
+        if account["marginMode"] == "isolated":
+            long = int(account["isolatedLongLever"])
+            short = int(account["isolatedShortLever"])
+            if long == short:
+                return long
+        raise UnsupportedOperationError(
+            "Position-specific leverage cannot be represented as a single value"
+        )
+
+    def cancel_all_orders(self, symbol=None):
+        if symbol is not None:
+            raise UnsupportedOperationError(
+                "Classic cancel-all is product-wide; omit symbol explicitly"
+            )
+        result = self._https.post(
+            "/api/v2/mix/order/cancel-all-orders",
+            {"productType": "USDT-FUTURES", "marginCoin": "USDT"},
+            sign=True,
+        )
+        return not bool(result["failureList"])
+
     set_stop_market_order = _unsupported
-    cancel_all_orders = _unsupported
-    get_open_position = _unsupported
-    get_open_positions = _unsupported
+
+    def get_open_positions(self, symbol=None):
+        params = {"productType": "USDT-FUTURES", "marginCoin": "USDT"}
+        endpoint = "/api/v2/mix/position/all-position"
+        if symbol is not None:
+            params["symbol"] = symbol.replace("-", "")
+            endpoint = "/api/v2/mix/position/single-position"
+        rows = self._https.get(endpoint, params, sign=True)
+        positions = []
+        for row in rows:
+            item = Position()
+            item.symbol = row["symbol"].upper().removesuffix("USDT") + "-USDT"
+            item.side = {"long": PositionSide.LONG, "short": PositionSide.SHORT}[row["holdSide"]]
+            item.type = {"isolated": PositionType.ISOLATED, "crossed": PositionType.CROSS}[
+                row["marginMode"]
+            ]
+            item.volume = Decimal(row["total"])
+            item.margin = Decimal(row["marginSize"])
+            item.entry_price = Decimal(row["openPriceAvg"])
+            item.profit = Decimal(row["unrealizedPL"])
+            item.liquidation_price = Decimal(row["liquidationPrice"])
+            item.leverage = int(row["leverage"])
+            if item.volume > 0:
+                positions.append(item)
+        return positions
+
+    def get_open_position(self, symbol):
+        positions = self.get_open_positions(symbol)
+        if len(positions) > 1:
+            raise UnsupportedOperationError("Multiple positions; use get_open_positions")
+        return positions[0] if positions else None

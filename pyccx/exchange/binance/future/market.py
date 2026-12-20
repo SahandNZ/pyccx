@@ -59,11 +59,15 @@ class BinanceFutureMarket(Market):
     ) -> List[Candle]:
         endpoint = "/fapi/v1/klines"
         limit = (stop_timestamp - start_timestamp) // time_frame
+        if limit <= 0:
+            return []
+        if limit > self.max_candles:
+            raise ValueError("Request exceeds maximum candle count")
         params = {
             "symbol": symbol,
             "interval": time_frame_encoder(time_frame),
             "startTime": int(start_timestamp * 1000),
-            "endTime": int(stop_timestamp * 1000),
+            "endTime": int(stop_timestamp * 1000) - 1,
             "limit": int(limit),
         }
         response = self._https.get(endpoint=endpoint, params=params)
