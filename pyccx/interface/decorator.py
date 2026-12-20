@@ -1,11 +1,15 @@
+from functools import wraps
+from inspect import signature
 from typing import Callable
 
 
 def param_decorator(func: Callable, param: str, encoder: Callable = None, decoder: Callable = None):
+    @wraps(func)
     def inner(*args, **kwargs):
-        if encoder is not None and param in kwargs:
-            kwargs[param] = encoder(kwargs[param])
-        result = func(*args, **kwargs)
+        bound = signature(func).bind(*args, **kwargs)
+        if encoder is not None and param in bound.arguments:
+            bound.arguments[param] = encoder(bound.arguments[param])
+        result = func(*bound.args, **bound.kwargs)
 
         if decoder is not None:
             if isinstance(result, list):

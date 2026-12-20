@@ -1,5 +1,6 @@
 from typing import Dict
 
+from pyccx.exceptions import UnsupportedOperationError, ConfigurationError
 from pyccx.interface.future import Future
 from pyccx.interface.spot import Spot
 from pyccx.interface.wallet import Wallet
@@ -9,6 +10,8 @@ from pyccx.utils import import_class, call_with_dict
 class Exchange:
     def __init__(self, exchange: str, api_key: str = None, secret_key: str = None, passphrase: str = None,
                  proxies: Dict[str, str] = None):
+        if exchange not in ("binance", "bitget"):
+            raise ConfigurationError("Unknown exchange")
         self.__exchange: str = exchange
 
         # import classes
@@ -19,13 +22,16 @@ class Exchange:
 
         # create protocol instances
         proxies = proxies or {}
-        params = {"api_key": api_key, "secret_key": secret_key, "passphrase": passphrase, "proxies": proxies}
+        params = {"key": api_key, "secret_key": secret_key, "passphrase": passphrase, "proxies": proxies}
         https = call_with_dict(https_cls, params)
         wss = call_with_dict(wss_cls, params)
 
         # TODO create wallet and spot instances
         self.__wallet: Wallet = None
         self.__spot: Spot = None
+
+        self._https = https
+        self._wss = wss
 
         # create future instance
         future_market = market_cls(https, wss)
@@ -42,12 +48,22 @@ class Exchange:
 
     @property
     def wallet(self) -> Wallet:
-        return self.__wallet
+        raise UnsupportedOperationError("Wallet is unavailable")
 
     @property
     def spot(self) -> Spot:
-        return self.__spot
+        raise UnsupportedOperationError("Spot is unavailable")
 
     @property
     def future(self) -> Future:
         return self.__future
+
+    def close(self):
+        self._wss.close()
+        self._https.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()

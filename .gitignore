@@ -16,3 +16,19 @@ data
 
 # jupyter lab
 **/.ipynb_checkpoints/
+
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+*.egg-info/
+
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+*.egg-info/

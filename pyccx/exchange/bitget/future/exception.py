@@ -1,4 +1,7 @@
-class BitgetFutureHttpsException(Exception):
+from pyccx.exceptions import ExchangeAPIError
+
+
+class BitgetFutureHttpsException(ExchangeAPIError):
     pass
 
 

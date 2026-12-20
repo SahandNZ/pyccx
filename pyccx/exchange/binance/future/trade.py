@@ -42,7 +42,7 @@ class BinanceFutureTrade(Trade):
     @order_type_decorator
     @order_status_decorator
     def get_order(self, symbol: str, order_id: str) -> Order:
-        endpoint = "/fapi/v1/openOrders"
+        endpoint = "/fapi/v1/order"
         params = {"symbol": symbol, "orderId": order_id}
         response = self._https.get(endpoint=endpoint, params=params, sign=True)
         orders = Order.from_binance(response)
@@ -81,11 +81,8 @@ class BinanceFutureTrade(Trade):
     @symbol_decorator
     @order_side_decorator
     def set_stop_market_order(self, symbol: str, side: OrderSide, volume: float, stop_price: float) -> str:
-        endpoint = "/fapi/v1/order"
-        params = {"symbol": symbol, "side": side, "type": "LIMIT", "quantity": volume, "stopPrice": stop_price}
-        response = self._https.post(endpoint=endpoint, params=params, sign=True)
-        order_id = response["orderId"]
-        return order_id
+        from pyccx.exceptions import UnsupportedOperationError
+        raise UnsupportedOperationError("Conditional orders require algo API migration")
 
     @symbol_decorator
     def cancel_order(self, symbol: str, order_id: str) -> bool:

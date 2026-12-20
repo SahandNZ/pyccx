@@ -21,9 +21,12 @@ class BinanceFutureWssClient(WssClient):
                 stream_on_message(data)
 
     def subscribe_stream(self, stream: str, on_message: Callable[[Dict], Any]):
+        if stream in self._stream_to_on_message:
+            self._stream_to_on_message[stream] = on_message
+            return
         stream_id = len(self._stream_to_on_message)
         payload_dict = {"method": "SUBSCRIBE", "params": [stream], "id": stream_id}
         payload = json.dumps(payload_dict)
 
-        self._send(payload)
         self._stream_to_on_message[stream] = on_message
+        self._send(payload)

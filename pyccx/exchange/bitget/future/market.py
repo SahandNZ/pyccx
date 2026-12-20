@@ -1,59 +1,60 @@
-from datetime import datetime
-from typing import List
+"""Bitget public market data using the documented V3 endpoints."""
+from time import time
 
-from pyccx.constant.time_frame import TimeFrame
-from pyccx.exchange.bitget.future.decorator import *
-from pyccx.interface.https import HttpsClient
+from pyccx.exceptions import UnsupportedOperationError
 from pyccx.interface.market import Market
-from pyccx.interface.ws import WsClient
 from pyccx.model.candle import Candle
 from pyccx.model.symbol_info import SymbolInfo
 
 
 class BitgetFutureMarket(Market):
-    def __init__(self, https: HttpsClient, ws: WsClient):
-        super().__init__(https, ws)
-
     @property
-    def max_candles(self) -> int:
-        return 200
+    def max_candles(self):
+        return 100
 
-    def get_server_time(self) -> int:
-        pass
+    def get_server_time(self):
+        return int(self._https.get("/api/v3/market/time")["serverTime"])
 
-    def get_ping(self) -> int:
-        pass
+    def get_ping(self):
+        return round(self.get_server_time() - time() * 1000)
 
-    @symbol_decorator
-    def get_symbols_info(self) -> List[SymbolInfo]:
-        endpoint = "/api/mix/v1/market/contracts"
-        response = self._https.get(endpoint=endpoint)
-        symbols_info = [SymbolInfo.from_bitget(item) for item in response]
-        return symbols_info
+    def get_symbols_info(self):
+        rows = self._https.get("/api/v3/market/instruments", {"category": "USDT-FUTURES"})
+        result = []
+        for row in rows:
+            item = SymbolInfo()
+            item.symbol = row["baseCoin"] + "-" + row["quoteCoin"]
+            item.base_asset = row["baseCoin"]
+            item.quote_asset = row["quoteCoin"]
+            item.price_precision = int(row["pricePrecision"])
+            item.volume_precision = int(row["quantityPrecision"])
+            item.on_board_timestamp = int(row["launchTime"]) // 1000
+            result.append(item)
+        return result
 
-    @symbol_decorator
-    def get_recent_candles(self, symbol: str, time_frame: TimeFrame) -> List[Candle]:
-        endpoint = "/api/mix/v1/market/candles"
-        stop_timestamp = datetime.now().timestamp() // time_frame * time_frame + time_frame
-        start_timestamp = stop_timestamp - self.max_candles * time_frame
-        params = {'symbol': symbol,
-                  'granularity': time_frame_encoder(time_frame),
-                  'startTime': str(int(start_timestamp * 1000)),
-                  'endTime': str(int(stop_timestamp * 1000))}
-        response = self._https.get(endpoint=endpoint, params=params)
-        candles = [Candle.from_bitget(item) for item in response]
-        return candles
+    def get_symbol_info(self, symbol):
+        return next(item for item in self.get_symbols_info() if item.symbol == symbol)
 
-    @symbol_decorator
-    def get_historical_candles(self, symbol: str, time_frame: TimeFrame, start_timestamp: int, stop_timestamp) -> \
-            List[Candle]:
-        endpoint = "/api/mix/v1/market/history-candles"
-        limit = (stop_timestamp - start_timestamp) // time_frame
-        params = {'symbol': symbol,
-                  'granularity': time_frame_encoder(time_frame),
-                  'startTime': str(int(start_timestamp * 1000)),
-                  'endTime': str(int(stop_timestamp * 1000)),
-                  'limit': str(int(limit))}
-        response = self._https.get(endpoint=endpoint, params=params)
-        candles = [Candle.from_bitget(item) for item in response]
-        return candles
+    def get_recent_candles(self, symbol, time_frame):
+        stop = int(time()) // time_frame * time_frame + time_frame
+        return self.get_historical_candles(symbol, time_frame, stop - self.max_candles * time_frame, stop)
+
+    def get_historical_candles(self, symbol, time_frame, start_timestamp, stop_timestamp):
+        intervals = {60: "1m", 180: "3m", 300: "5m", 900: "15m", 1800: "30m",
+                     3600: "1H", 14400: "4H", 21600: "6H", 43200: "12H", 86400: "1D"}
+        if time_frame not in intervals:
+            raise UnsupportedOperationError("Bitget interval unavailable")
+        limit = min(self.max_candles, (stop_timestamp - start_timestamp) // time_frame)
+        if limit <= 0:
+            return []
+        rows = self._https.get("/api/v3/market/history-candles", {
+            "category": "USDT-FUTURES", "symbol": symbol.replace("-", ""),
+            "interval": intervals[time_frame], "startTime": str(int(start_timestamp * 1000)),
+            "endTime": str(int(stop_timestamp * 1000)), "limit": str(int(limit)),
+        })
+        return sorted((Candle.from_bitget(row) for row in rows
+                       if start_timestamp <= int(row[0]) / 1000 < stop_timestamp),
+                      key=lambda item: item.timestamp)
+
+    def subscribe_candles(self, symbol, time_frame, on_message):
+        raise UnsupportedOperationError("Bitget streaming unavailable")

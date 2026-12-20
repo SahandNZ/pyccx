@@ -8,14 +8,16 @@ from pyccx.utils.ws import Websocket
 class WssClient(Client):
     def __init__(self, base_url: str, key: str, secret_key: str, proxies: Dict[str, str]):
         super().__init__(base_url, key, secret_key, proxies)
-        self.__socks5 = proxies.get("socks5", None)
+        self.__socks5 = self._proxies.get("socks5", None)
         self.__last_ws: Websocket = None
         self.__last_ws_streams_count: int = None
+        self._connections = []
 
     def _send(self, payload: str):
-        if self.__last_ws is None or 20 < self.__last_ws_streams_count:
+        if self.__last_ws is None or 20 <= self.__last_ws_streams_count:
             self.__last_ws: Websocket = Websocket(url=self._base_url, on_message=self._on_message, socks5=self.__socks5)
             self.__last_ws_streams_count = 0
+            self._connections.append(self.__last_ws)
 
         self.__last_ws.send(payload)
         self.__last_ws_streams_count += 1
@@ -29,4 +31,11 @@ class WssClient(Client):
         raise NotImplementedError()
 
     def join(self):
-        self.__last_ws.join()
+        for connection in self._connections:
+            connection.join()
+
+    def close(self):
+        for connection in self._connections:
+            connection.close()
+        self._connections.clear()
+        self.__last_ws = None
