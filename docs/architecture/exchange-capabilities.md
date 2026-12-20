@@ -9,10 +9,10 @@ compatibility remains unverified.
 | Public candle streaming | Implemented, transport shutdown tested | Unsupported |
 | Balance | Implemented, model tested | Classic V2 mock tested |
 | Leverage change | Implemented | Classic V2 mock tested |
-| Leverage query, positions | Implemented, unvalidated | Unsupported |
-| Position mode | Unsupported | Classic V2 implemented, unvalidated |
-| Market/limit orders | Implemented, unvalidated | Classic V2 mocked (explicit margin mode) |
-| Ordinary order query/cancel/list | Implemented, unvalidated | Classic V2 query/list/cancel mocked |
+| Leverage query, positions | Mock tested | Classic V2 account/position queries mock tested |
+| Position mode | Unsupported | Classic V2 mock tested |
+| Market/limit orders | Mock tested | Classic V2 mocked (explicit margin mode) |
+| Ordinary order query/cancel/list | Mock tested | Classic V2 query/list/cancel mocked |
 | Stop market | Algo API mock tested | Unsupported |
 | Algo query/cancel | Mock tested | Unsupported |
 | Other conditional orders, history | Algo STOP, TAKE_PROFIT, TAKE_PROFIT_MARKET, TRAILING_STOP_MARKET and list/history mocked | Unsupported |
@@ -29,8 +29,8 @@ compatibility remains unverified.
 | account/setPositionMode | POST /api/v2/mix/account/set-position-mode | posMode replaces holdMode |
 | order/placeOrder | V3 trade/place-order or Classic V2 | Classic V2 place-order, explicit margin mode, one-way only, mocked |
 | order/detail, marginCoinCurrent | V3 trade/order-info, unfilled-orders | Classic V2 detail and orders-pending, mocked |
-| order/cancel-order, cancel-all-orders | V3 trade/cancel-order, cancel-all | Classic V2 cancel-order mocked; cancel-all disabled |
-| position/singlePosition-v2 | V2 position endpoint or UTA position API | Disabled pending hedge-mode and schema validation |
+| order/cancel-order, cancel-all-orders | V3 trade/cancel-order, cancel-all | Classic V2 cancel-order and product-wide cancel-all mocked |
+| position/singlePosition-v2 | V2 position endpoint or UTA position API | Classic V2 single-position and all-position; multiple positions require list API |
 
 Classic private requests use HMAC SHA256 Base64 with timestamp, method, path,
 query or body. Classic and UTA are different account types. V2 account

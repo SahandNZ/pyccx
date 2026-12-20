@@ -76,7 +76,7 @@ Only unsigned GET requests have bounded retries. Rate limits raise
 A timed-out financial operation can have executed on the exchange.
 Reconcile through order identifiers before submitting another request.
 
-Balances use Decimal and candles retain floating-point OHLCV values for
+Balances, order prices/quantities and position amounts use Decimal; candles retain floating-point OHLCV values for
 DataFrame compatibility. Candle timestamps are Unix seconds and datetimes UTC.
 
 ## Development
