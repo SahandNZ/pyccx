@@ -7,7 +7,7 @@ from pyccx.interface.wss import WssClient
 class BinanceFutureWssClient(WssClient):
     def __init__(self, key: str = None, secret_key: str = None, proxies: Dict[str, str] = None):
         super().__init__(
-            base_url="wss://fstream.binance.com/stream",
+            base_url="wss://fstream.binance.com/market/stream",
             key=key,
             secret_key=secret_key,
             proxies=proxies,

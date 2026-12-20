@@ -77,3 +77,12 @@ def test_concurrent_subscriptions_and_terminal_close(monkeypatch):
     worker.close.assert_called_once()
     with pytest.raises(RuntimeError):
         client.subscribe_stream("new", Mock())
+
+
+def test_binance_market_routed_endpoint(monkeypatch):
+    factory = Mock(return_value=Mock())
+    monkeypatch.setattr("pyccx.interface.wss.Websocket", factory)
+    client = BinanceFutureWssClient()
+    client.subscribe_stream("btcusdt@kline_1m", Mock())
+    assert factory.call_args.kwargs["url"] == "wss://fstream.binance.com/market/stream"
+    client.close()
