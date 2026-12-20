@@ -68,3 +68,34 @@ def test_missing_credentials_and_network_redaction():
         with pytest.raises(NetworkError) as err:
             client.post("/x")
         assert "secret-value" not in str(err.value)
+
+
+def test_algo_close_position():
+    with Exchange("binance") as exchange:
+        trade = exchange.future.trade
+        exchange._https.post = Mock(return_value={"algoId": 7})
+        assert (
+            trade.set_algo_order(
+                "BTC-USDT",
+                -1,
+                "STOP_MARKET",
+                None,
+                trigger_price=100,
+                close_position=True,
+                position_side="LONG",
+            )
+            == "7"
+        )
+        params = exchange._https.post.call_args.args[1]
+        assert params["closePosition"] == "true"
+        assert "quantity" not in params
+        with pytest.raises(ValueError):
+            trade.set_algo_order(
+                "BTC-USDT",
+                1,
+                "STOP_MARKET",
+                None,
+                trigger_price=100,
+                close_position=True,
+                position_side="LONG",
+            )

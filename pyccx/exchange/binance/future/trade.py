@@ -118,6 +118,7 @@ class BinanceFutureTrade(Trade):
         activate_price=None,
         position_side=None,
         reduce_only=False,
+        close_position=False,
         client_algo_id=None,
     ):
         types = {"STOP", "STOP_MARKET", "TAKE_PROFIT", "TAKE_PROFIT_MARKET", "TRAILING_STOP_MARKET"}
@@ -140,7 +141,19 @@ class BinanceFutureTrade(Trade):
                 if not number.is_finite() or number <= 0:
                     raise ValueError("Invalid algo numeric parameter")
                 params[key] = format(number, "f")
-        if volume is None:
+        if close_position:
+            if (
+                order_type not in ("STOP_MARKET", "TAKE_PROFIT_MARKET")
+                or volume is not None
+                or reduce_only
+            ):
+                raise ValueError(
+                    "Close-position requires a market conditional type without quantity or reduce-only"
+                )
+            if (position_side, side) in (("LONG", "BUY"), ("SHORT", "SELL")):
+                raise ValueError("Close-position side conflicts with hedge position side")
+            params["closePosition"] = "true"
+        elif volume is None:
             raise ValueError("Quantity required")
         if order_type == "TRAILING_STOP_MARKET":
             if trigger_price is not None or price is not None or callback_rate is None:
