@@ -1,0 +1,54 @@
+from threading import Event
+from unittest.mock import Mock
+
+import pytest
+
+from pyccx.app.job_queue import JobQueue
+from pyccx.exchange.binance.future.wss import BinanceFutureWssClient
+from pyccx.utils.ws import Websocket
+
+
+def test_scheduler_registration_and_cancellation():
+    context = Mock()
+    queue = JobQueue(context)
+    callback = Mock()
+    callback.__name__ = "job"
+    job = queue.run_repeating(callback, 60, when="open")
+    assert job.aps_job.trigger.interval.total_seconds() == 60
+    job.run(context, [], {})
+    callback.assert_called_once_with(context)
+    job.schedule_removal()
+    assert job.removed
+    queue.stop()
+    queue.stop()
+    with pytest.raises(ValueError):
+        queue.run_repeating(callback, 60, when="invalid")
+
+
+def test_subscription_dispatch_and_duplicate():
+    client = BinanceFutureWssClient()
+    client._send = Mock()
+    first, second = Mock(), Mock()
+    client.subscribe_stream("stream", first)
+    client.subscribe_stream("stream", second)
+    assert client._send.call_count == 1
+    client._on_message('{"stream":"stream","data":{"value":1}}')
+    first.assert_not_called()
+    second.assert_called_once_with({"value": 1})
+    client.close()
+
+
+def test_reconnect_and_close(monkeypatch):
+    connected = Event()
+    first, second = Mock(), Mock()
+    first.connect.side_effect = OSError
+    second.connect.side_effect = lambda *args, **kwargs: connected.set()
+    second.recv.side_effect = lambda: ""
+    monkeypatch.setattr("websocket.WebSocket", Mock(side_effect=[first, second]))
+    monkeypatch.setattr("random.random", lambda: 0)
+    worker = Websocket("wss://example.invalid", Mock())
+    try:
+        assert connected.wait(3)
+    finally:
+        worker.close()
+    assert not worker._thread.is_alive()
