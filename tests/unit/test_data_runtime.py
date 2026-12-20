@@ -55,3 +55,16 @@ def test_timeframe_conversion():
 
     for value in (60, 300, 3600, 86400, 604800, 2592000):
         assert TimeFrame.from_str(TimeFrame.to_str(value)) == value
+
+
+def test_live_refresh_empty_and_repeated(tmp_path, monkeypatch):
+    from pyccx.data.live import LiveData
+
+    monkeypatch.setattr("pyccx.data.local.CANDLE_DIR", str(tmp_path))
+    with Exchange("binance") as exchange:
+        data = LiveData(exchange, ["BTC-USDT"], [60], candles_count=1)
+        exchange.future.market.get_candles = Mock(return_value=[])
+        data.refresh()
+        assert data.get_candles("BTC-USDT", 60) == []
+        data.refresh()
+        assert data.get_dataframe("BTC-USDT", 60).empty

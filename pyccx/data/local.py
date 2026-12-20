@@ -93,7 +93,10 @@ class LocalData:
             symbol, time_frame, start_timestamp, progress=progress
         )
 
-        updated_candles = local_candles + new_candles[:-1]
+        current_open = datetime.now().timestamp() // time_frame * time_frame
+        updated_candles = local_candles + [
+            candle for candle in new_candles if candle.timestamp < current_open
+        ]
         corrected_candles = self._check_candles(
             symbol=symbol, time_frame=time_frame, candles=updated_candles
         )

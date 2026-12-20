@@ -73,9 +73,9 @@ class LiveData:
             else:
                 local_candle = self.__local_candles_dict[(symbol, time_frame)]
                 current_timestamp = datetime.now().timestamp()
-                update_timestamp = local_candle[-1].timestamp + time_frame * int(
-                    self.market.max_candles * 0.95
-                )
+                update_timestamp = (
+                    local_candle[-1].timestamp if local_candle else 0
+                ) + time_frame * int(self.market.max_candles * 0.95)
                 if update_timestamp < current_timestamp:
                     local_candle = self.__local_data.download_candles(symbol, time_frame)
                 self.__local_candles_dict[(symbol, time_frame)] = local_candle
@@ -93,6 +93,8 @@ class LiveData:
         start_timestamp: int,
         stop_timestamp: int,
     ) -> List[Candle]:
+        if not candles:
+            return candles
         if start_timestamp != candles[0].timestamp or stop_timestamp != candles[-1].timestamp:
             return self._refine_new_candles(symbol, time_frame, start_timestamp)
         else:
@@ -105,19 +107,16 @@ class LiveData:
                 self.__live_candles_dict[(symbol, time_frame)] = local_candles
 
             local_candles = self.__local_candles_dict[(symbol, time_frame)]
-            live_candles = self.__live_candles_dict[(symbol, time_frame)]
 
-            last_live_candle_timestamp = live_candles[-1].timestamp
-            last_local_candle_timestamp = local_candles[-1].timestamp
-            stop_timestamp = datetime.now().timestamp() // time_frame * time_frame
-            if last_live_candle_timestamp < stop_timestamp:
-                start_timestamp = last_local_candle_timestamp + time_frame
-                new_candles = self.market.get_candles(symbol, time_frame, start_timestamp)
-                new_candles = self._check_new_candles(
-                    symbol, time_frame, new_candles, start_timestamp, stop_timestamp
-                )
-                live_candles = local_candles + new_candles
-                self.__live_candles_dict[(symbol, time_frame)] = live_candles
+            stop_timestamp = int(datetime.now().timestamp() // time_frame * time_frame)
+            start_timestamp = (
+                local_candles[-1].timestamp + time_frame if local_candles else stop_timestamp
+            )
+            new_candles = self.market.get_candles(symbol, time_frame, start_timestamp)
+            combined = {candle.timestamp: candle for candle in local_candles + new_candles}
+            self.__live_candles_dict[(symbol, time_frame)] = [
+                combined[timestamp] for timestamp in sorted(combined)
+            ]
 
     def refresh(self) -> None:
         self._update_local_candles()
