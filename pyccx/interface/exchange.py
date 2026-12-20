@@ -15,6 +15,7 @@ class Exchange:
         secret_key: str = None,
         passphrase: str = None,
         proxies: Dict[str, str] = None,
+        timeout=(5, 30),
     ):
         if exchange not in ("binance", "bitget"):
             raise ConfigurationError("Unknown exchange")
@@ -33,6 +34,7 @@ class Exchange:
             "secret_key": secret_key,
             "passphrase": passphrase,
             "proxies": proxies,
+            "timeout": timeout,
         }
         https = call_with_dict(https_cls, params)
         wss = call_with_dict(wss_cls, params)

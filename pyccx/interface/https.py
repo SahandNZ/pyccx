@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from math import isfinite
 from typing import Dict, Tuple
 from urllib import parse
 
@@ -23,7 +24,16 @@ class HttpsClient(Client):
         self, base_url: str, key: str, secret_key: str, proxies: Dict[str, str], timeout=(5, 30)
     ):
         super().__init__(base_url, key, secret_key, proxies)
-        self.timeout = timeout
+        if (
+            not isinstance(timeout, (tuple, list))
+            or len(timeout) != 2
+            or any(
+                not isinstance(value, (int, float)) or not isfinite(value) or value <= 0
+                for value in timeout
+            )
+        ):
+            raise ConfigurationError("Timeout must contain positive finite connect and read values")
+        self.timeout = tuple(timeout)
         self.session = requests.Session()
         # Only unsigned public GET calls are retried, below.
         self.session.mount("https://", HTTPAdapter(max_retries=Retry(total=0)))

@@ -38,9 +38,10 @@ class BinanceFutureHttpsClient(HttpsClient):
     ) -> Tuple[Dict, Dict, Dict]:
         request_time = int(datetime.now().timestamp() * 1000)
         headers = {}
-        params = dict(params or {})
+        params = {key: value for key, value in (params or {}).items() if value is not None}
         if sign:
             headers["X-MBX-APIKEY"] = self._key
+            params.pop("signature", None)
             params["timestamp"] = request_time
             params["signature"] = self.sign(
                 method=method, endpoint=endpoint, params=params, request_time=request_time

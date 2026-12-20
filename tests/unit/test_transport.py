@@ -40,3 +40,17 @@ def test_credentials():
         assert exchange._https._key == "dummy"
         headers, params, _ = exchange._https.prepare("GET", "/public", {}, False)
         assert not headers and not params
+
+
+def test_configurable_timeout_and_signature():
+    from pyccx.exceptions import ConfigurationError
+
+    with pytest.raises(ConfigurationError):
+        Exchange("binance", timeout=(0, 5))
+    with Exchange("binance", api_key="dummy", secret_key="dummy", timeout=(2, 7)) as exchange:
+        assert exchange._https.timeout == (2, 7)
+        _, params, _ = exchange._https.prepare(
+            "GET", "/x", {"signature": "stale", "ignored": None}, True
+        )
+        assert "ignored" not in params
+        assert params["signature"] != "stale"
