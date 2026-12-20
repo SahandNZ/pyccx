@@ -28,7 +28,7 @@ Use `Exchange("bitget")` for public Bitget V3 market data. Public requests need 
 
 See the [capability and migration matrix](docs/architecture/exchange-capabilities.md).
 Binance USDT futures and Bitget USDT futures are partially implemented. Live
-compatibility has not been established. Spot, wallet, Bitget streaming and
+compatibility has not been established. Spot, wallet, private streaming and
 several private operations raise unsupported-operation errors.
 
 ## Architecture
@@ -70,7 +70,7 @@ backoff and joins workers. A callback must return promptly for shutdown to finis
 
 Supply `api_key`, `secret_key` and for Bitget `passphrase` explicitly, preferably
 from environment variables. Public GET requests omit authentication headers.
-HTTP defaults to a five-second connect timeout and 30-second read timeout.
+HTTP defaults to a five-second connect timeout and 30-second read timeout. Configure both with Exchange(timeout=(connect, read)).
 Only unsigned GET requests have bounded retries. Rate limits raise
 `RateLimitError`. Other SDK exceptions live in `pyccx.exceptions`.
 A timed-out financial operation can have executed on the exchange.

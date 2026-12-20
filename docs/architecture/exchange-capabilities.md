@@ -6,7 +6,7 @@ compatibility remains unverified.
 | Operation | Binance USD-M | Bitget USDT futures |
 |---|---|---|
 | Server time, symbols, recent/historical candles | Implemented | V3 implemented, candle mock tested |
-| Public candle streaming | Implemented, transport shutdown tested | Unsupported |
+| Public candle streaming | Implemented, transport shutdown tested | V3 public candle subscriptions mock tested |
 | Balance | Implemented, model tested | Classic V2 mock tested |
 | Leverage change | Implemented | Classic V2 mock tested |
 | Leverage query, positions | Mock tested | Classic V2 account/position queries mock tested |
@@ -44,6 +44,8 @@ Sources: [Bitget market](https://www.bitget.com/docs/catalog/market/market-data)
 
 Binance stop-market creation uses POST /fapi/v1/algoOrder, triggerPrice and
 algoId. Query and cancel use GET and DELETE on that endpoint. Algo IDs
-must be passed to the separate algo methods. Additional trigger types and list/history are mocked; close-position and full history pagination remain unavailable.
+must be passed to the separate algo methods. Additional trigger types and list/history are mocked; close-position mocked; full history pagination remains unavailable.
 
 Binance candle streaming uses the routed market endpoint per the [WebSocket migration notice](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-market-streams/Important-WebSocket-Change-Notice). Bitget normal-plan trigger creation and cancellation follow [Classic trigger orders](https://www.bitget.com/docs/catalog/classic-contract-plan/classic-contract-plan); one-way mode only.
+
+Bitget Classic historical order retrieval and asynchronous limit modification are mock tested. Public V3 candles use text ping/pong heartbeat. Private WebSocket subscriptions remain unsupported because authenticated session refresh and account-mode event normalization require further contract validation.

@@ -2,10 +2,10 @@
 
 | Criterion | Status | Evidence |
 |---|---|---|
-| Tests | Passed | 44 passed on both Python 3.11.6 and 3.12.6 |
-| Line coverage | Passed | 81.10% |
-| Branch coverage | Passed | 55.81% measured |
-| Exchange API correctness | Failed | Partial mocked contracts; unsupported operations and live behavior unverified |
+| Tests | Passed | 49 passed on both Python 3.11.6 and 3.12.6 |
+| Line coverage | Passed | 83.63% |
+| Branch coverage | Passed | 60.59% measured |
+| Exchange API correctness | Failed | Documented original futures contracts largely implemented and mocked; private streaming and advanced account variants remain unsupported, live behavior unverified |
 | Financial precision | Passed | Decimal balance, order and position tests |
 | Authentication and HTTP | Passed | Mocked signing, errors, timeout, retry tests |
 | WebSocket lifecycle | Passed | Mocked shutdown, reconnect, subscription tests |
