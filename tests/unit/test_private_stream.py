@@ -50,6 +50,7 @@ def test_binance_private_url_and_renewal(monkeypatch):
             url()
             == "wss://fstream.binance.com/private/ws?listenKey=dummy&events=ORDER_TRADE_UPDATE"
         )
+        assert factory.call_args.kwargs["reconnect_on"]('{"e":"listenKeyExpired"}')
         renew = factory.call_args.kwargs["on_tick"]
         clock.return_value = 1801
         renew()

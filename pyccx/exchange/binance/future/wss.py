@@ -80,7 +80,11 @@ class BinanceFutureWssClient(WssClient):
             if self._closed:
                 raise RuntimeError("WebSocket client closed")
             connection = Websocket(
-                connect_url, dispatch, socks5=self._proxies.get("socks5"), on_tick=renew
+                connect_url,
+                dispatch,
+                socks5=self._proxies.get("socks5"),
+                on_tick=renew,
+                reconnect_on=expired,
             )
             self._connections.append(connection)
             return connection
