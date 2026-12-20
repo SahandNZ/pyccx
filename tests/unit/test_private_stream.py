@@ -92,3 +92,12 @@ def test_bitget_plan_page():
         result = exchange.future.trade.get_plan_orders("BTC-USDT", history=True, cursor="previous")
         assert result["endId"] == "cursor"
         assert exchange._https.get.call_args.args[1]["idLessThan"] == "previous"
+
+
+def test_cancel_all_algo_contract():
+    with Exchange("binance") as exchange:
+        exchange._https.delete = Mock(return_value={"code": 200})
+        assert exchange.future.trade.cancel_all_algo_orders("BTC-USDT")["code"] == 200
+        exchange._https.delete.assert_called_once_with(
+            "/fapi/v1/algoOpenOrders", {"symbol": "BTCUSDT"}, sign=True
+        )
