@@ -1,4 +1,5 @@
 import itertools
+from threading import Lock
 from typing import List, Tuple
 
 from pyccx.constant.time_frame import TimeFrame
@@ -14,6 +15,7 @@ class Context:
         time_frames: List[TimeFrame],
         candles_count: int = None,
     ):
+        self._refresh_lock = Lock()
         self.__exchange: Exchange = exchange
         self.__symbols: str = symbols
         self.__time_frames: TimeFrame = time_frames
@@ -45,4 +47,5 @@ class Context:
         return self.__data
 
     def refresh(self):
-        self.__data.refresh()
+        with self._refresh_lock:
+            self.__data.refresh()

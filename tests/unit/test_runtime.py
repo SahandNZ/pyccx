@@ -52,3 +52,28 @@ def test_reconnect_and_close(monkeypatch):
     finally:
         worker.close()
     assert not worker._thread.is_alive()
+
+
+def test_concurrent_subscriptions_and_terminal_close(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    worker = Mock()
+    factory = Mock(return_value=worker)
+    monkeypatch.setattr("pyccx.interface.wss.Websocket", factory)
+    client = BinanceFutureWssClient()
+    barrier = Barrier(8)
+
+    def subscribe():
+        barrier.wait()
+        client.subscribe_stream("same", Mock())
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda _: subscribe(), range(8)))
+    factory.assert_called_once()
+    worker.send.assert_called_once()
+    client.close()
+    client.close()
+    worker.close.assert_called_once()
+    with pytest.raises(RuntimeError):
+        client.subscribe_stream("new", Mock())

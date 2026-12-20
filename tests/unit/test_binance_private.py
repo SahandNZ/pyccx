@@ -65,3 +65,12 @@ def test_status_mapping(status):
 def test_unknown_status():
     with pytest.raises(ValueError):
         order_status_decoder("UNKNOWN")
+
+
+@pytest.mark.parametrize("volume", [0, -1, "NaN", "Infinity", "bad"])
+def test_invalid_order_amount(volume):
+    with Exchange("binance") as exchange:
+        exchange._https.post = Mock()
+        with pytest.raises(ValueError):
+            exchange.future.trade.set_market_order("BTC-USDT", 1, volume)
+        exchange._https.post.assert_not_called()

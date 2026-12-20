@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from threading import RLock
 from typing import Any, Callable, Dict
 
 from pyccx.interface.client import Client
@@ -12,17 +13,22 @@ class WssClient(Client):
         self.__last_ws: Websocket = None
         self.__last_ws_streams_count: int = None
         self._connections = []
+        self._connection_lock = RLock()
+        self._closed = False
 
     def _send(self, payload: str):
-        if self.__last_ws is None or 20 <= self.__last_ws_streams_count:
-            self.__last_ws: Websocket = Websocket(
-                url=self._base_url, on_message=self._on_message, socks5=self.__socks5
-            )
-            self.__last_ws_streams_count = 0
-            self._connections.append(self.__last_ws)
+        with self._connection_lock:
+            if self._closed:
+                raise RuntimeError("WebSocket client closed")
+            if self.__last_ws is None or 20 <= self.__last_ws_streams_count:
+                self.__last_ws: Websocket = Websocket(
+                    url=self._base_url, on_message=self._on_message, socks5=self.__socks5
+                )
+                self.__last_ws_streams_count = 0
+                self._connections.append(self.__last_ws)
 
-        self.__last_ws.send(payload)
-        self.__last_ws_streams_count += 1
+            self.__last_ws.send(payload)
+            self.__last_ws_streams_count += 1
 
     @abstractmethod
     def _on_message(self, message: str):
@@ -33,11 +39,16 @@ class WssClient(Client):
         raise NotImplementedError()
 
     def join(self):
-        for connection in self._connections:
+        with self._connection_lock:
+            connections = list(self._connections)
+        for connection in connections:
             connection.join()
 
     def close(self):
-        for connection in self._connections:
+        with self._connection_lock:
+            self._closed = True
+            connections = list(self._connections)
+            self._connections.clear()
+            self.__last_ws = None
+        for connection in connections:
             connection.close()
-        self._connections.clear()
-        self.__last_ws = None

@@ -1,5 +1,7 @@
+from decimal import Decimal, InvalidOperation
 from typing import List
 
+from pyccx.exceptions import UnsupportedOperationError
 from pyccx.exchange.binance.future.decorator import *
 from pyccx.interface.https import HttpsClient
 from pyccx.interface.trade import Trade
@@ -58,11 +60,26 @@ class BinanceFutureTrade(Trade):
         orders = [Order.from_binance(item) for item in response]
         return orders
 
+    @staticmethod
+    def _positive_amount(value):
+        try:
+            amount = Decimal(str(value))
+        except InvalidOperation:
+            raise ValueError("Invalid order amount") from None
+        if not amount.is_finite() or amount <= 0:
+            raise ValueError("Order amount must be positive and finite")
+        return format(amount, "f")
+
     @symbol_decorator
     @order_side_decorator
     def set_market_order(self, symbol: str, side: OrderSide, volume: float) -> str:
         endpoint = "/fapi/v1/order"
-        params = {"symbol": symbol, "side": side, "type": "MARKET", "quantity": volume}
+        params = {
+            "symbol": symbol,
+            "side": side,
+            "type": "MARKET",
+            "quantity": self._positive_amount(volume),
+        }
         response = self._https.post(endpoint=endpoint, params=params, sign=True)
         order_id = response["orderId"]
         return order_id
@@ -75,8 +92,8 @@ class BinanceFutureTrade(Trade):
             "symbol": symbol,
             "side": side,
             "type": "LIMIT",
-            "quantity": volume,
-            "price": price,
+            "quantity": self._positive_amount(volume),
+            "price": self._positive_amount(price),
             "timeInForce": "GTC",
         }
         response = self._https.post(endpoint=endpoint, params=params, sign=True)
@@ -103,8 +120,6 @@ class BinanceFutureTrade(Trade):
         reduce_only=False,
         client_algo_id=None,
     ):
-        from decimal import Decimal
-
         types = {"STOP", "STOP_MARKET", "TAKE_PROFIT", "TAKE_PROFIT_MARKET", "TRAILING_STOP_MARKET"}
         if order_type not in types:
             raise ValueError("Invalid algo type")
@@ -183,5 +198,11 @@ class BinanceFutureTrade(Trade):
         endpoint = "/fapi/v2/positionRisk"
         params = {"symbol": symbol}
         response = self._https.get(endpoint=endpoint, params=params, sign=True)
-        position = Position.from_binance(response[0])
-        return position
+        positions = [
+            Position.from_binance(row) for row in response if Decimal(row["positionAmt"]) != 0
+        ]
+        if len(positions) > 1:
+            raise UnsupportedOperationError(
+                "Multiple open positions; explicit position side required"
+            )
+        return positions[0] if positions else None

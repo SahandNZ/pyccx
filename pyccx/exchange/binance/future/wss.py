@@ -17,21 +17,22 @@ class BinanceFutureWssClient(WssClient):
 
     def _on_message(self, message: str):
         message_dict = json.loads(message)
-        if "stream" in message_dict:
-            stream = message_dict["stream"]
-            data = message_dict["data"]
-
-            if stream in self._stream_to_on_message:
-                stream_on_message = self._stream_to_on_message[stream]
-                stream_on_message(data)
+        if isinstance(message_dict, dict) and "stream" in message_dict:
+            with self._connection_lock:
+                callback = self._stream_to_on_message.get(message_dict["stream"])
+            if callback is not None:
+                callback(message_dict["data"])
 
     def subscribe_stream(self, stream: str, on_message: Callable[[Dict], Any]):
-        if stream in self._stream_to_on_message:
-            self._stream_to_on_message[stream] = on_message
-            return
-        stream_id = len(self._stream_to_on_message)
-        payload_dict = {"method": "SUBSCRIBE", "params": [stream], "id": stream_id}
-        payload = json.dumps(payload_dict)
+        with self._connection_lock:
+            if self._closed:
+                raise RuntimeError("WebSocket client closed")
+            if stream in self._stream_to_on_message:
+                self._stream_to_on_message[stream] = on_message
+                return
+            stream_id = len(self._stream_to_on_message)
+            payload_dict = {"method": "SUBSCRIBE", "params": [stream], "id": stream_id}
+            payload = json.dumps(payload_dict)
 
-        self._stream_to_on_message[stream] = on_message
-        self._send(payload)
+            self._send(payload)
+            self._stream_to_on_message[stream] = on_message
