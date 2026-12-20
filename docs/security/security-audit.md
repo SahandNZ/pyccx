@@ -16,3 +16,18 @@ Historical credential candidates above require owner review and rotation if
 genuine. Dependency audit and broader secret scanning are separate checks.
 Private order timeouts need reconciliation. Coverage of private operations
 and network edge cases remains incomplete.
+
+## Historical exposure assessment
+
+The two blobs remain reachable from the local origin/master tracking ref
+(remote visibility has not been independently checked).
+
+| Historical path | Introduction candidate | Finding |
+|---|---|---|
+| scripts/config.json | 4180085 (2023-09-03) | Two 64-character credential-shaped values |
+| example/config.json | fffafa2 (2023-07-21) | Multiple nonempty credential-shaped values of lengths 18–64 |
+
+Neither path is present in the current tree. Values are potentially real,
+were not validated externally, and require owner review and rotation/revocation.
+Historical access may permit account reads or trading depending on permissions.
+Current example credentials are sanitized. No history rewriting or push occurred.
