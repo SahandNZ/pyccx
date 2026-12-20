@@ -40,3 +40,18 @@ def test_application_lifecycle():
     app.stop()
     app.job_queue.stop.assert_called_once()
     app.context.exchange.close.assert_called_once()
+
+
+def test_candle_websocket_and_dataframe():
+    item = Candle.from_binance_ws(
+        {"t": 60000, "o": "1", "h": "2", "l": "0", "c": "1", "v": "3", "n": 4}
+    )
+    assert item.timestamp == 60
+    assert Candle.to_dataframe([item]).iloc[0].trade == 4
+
+
+def test_timeframe_conversion():
+    from pyccx.constant.time_frame import TimeFrame
+
+    for value in (60, 300, 3600, 86400, 604800, 2592000):
+        assert TimeFrame.from_str(TimeFrame.to_str(value)) == value
