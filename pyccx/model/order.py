@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Dict
 
 from pyccx.constant.order_side import OrderSide
@@ -15,9 +16,9 @@ class Order:
         self.type: OrderType = None
         self.status: OrderStatus = None
         self.side: OrderSide = None
-        self.volume: float = None
-        self.price: float = None
-        self.stop_price: float = None
+        self.volume: Decimal = None
+        self.price: Decimal = None
+        self.stop_price: Decimal = None
 
     @staticmethod
     def from_binance(data: Dict):
@@ -25,13 +26,13 @@ class Order:
 
         instance.id = data["orderId"]
         instance.symbol = data["symbol"]
-        instance.datetime = datetime.fromtimestamp(int(data["time"]) / 1000)
+        instance.datetime = datetime.fromtimestamp(int(data["time"]) / 1000, timezone.utc)
         instance.timestamp = int(int(data["time"]) / 1000)
         instance.type = data["type"]
         instance.status = data["status"]
         instance.side = data["side"]
-        instance.volume = float(data["origQty"])
-        instance.price = float(data["price"])
+        instance.volume = Decimal(str(data["origQty"]))
+        instance.price = Decimal(str(data["price"]))
 
         return instance
 
@@ -41,13 +42,13 @@ class Order:
 
         instance.id = data["orderId"]
         instance.symbol = data["symbol"]
-        instance.datetime = datetime.fromtimestamp(int(data["cTime"]) / 1000)
+        instance.datetime = datetime.fromtimestamp(int(data["cTime"]) / 1000, timezone.utc)
         instance.timestamp = int(int(data["cTime"]) / 1000)
         instance.type = data["orderType"]
         instance.status = data["state"]
         instance.side = data["side"]
-        instance.volume = float(data["size"])
-        instance.price = float(data["price"])
+        instance.volume = Decimal(str(data["size"]))
+        instance.price = Decimal(str(data["price"]))
 
         return instance
 
@@ -62,7 +63,7 @@ class Order:
         instance.type = int(data["orderType"])
         instance.status = int(data["state"])
         instance.side = int(data["side"])
-        instance.volume = float(data["volume"])
-        instance.price = float(data["price"])
+        instance.volume = Decimal(str(data["volume"]))
+        instance.price = Decimal(str(data["price"]))
 
         return instance

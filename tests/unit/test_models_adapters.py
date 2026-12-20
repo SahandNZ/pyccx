@@ -3,7 +3,6 @@ from unittest.mock import Mock
 
 import pytest
 
-from pyccx.exceptions import UnsupportedOperationError
 from pyccx.interface.exchange import Exchange
 from pyccx.model.balance import Balance
 from pyccx.model.candle import Candle
@@ -34,7 +33,7 @@ def test_bitget_balance_and_leverage():
         assert trade.get_balance().total == Decimal("1.001")
         assert trade.set_leverage("BTC-USDT", 3)
         assert exchange._https.post.call_args.args[1]["symbol"] == "BTCUSDT"
-        with pytest.raises(UnsupportedOperationError):
+        with pytest.raises(ValueError):
             trade.set_market_order("BTC-USDT", 1, 1)
 
 

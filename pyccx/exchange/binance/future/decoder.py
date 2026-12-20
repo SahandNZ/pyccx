@@ -9,11 +9,11 @@ def symbol_decoder(symbol: str) -> str:
 
 
 def order_side_decoder(order_side: str) -> int:
-    return OrderSide.BUY if "BUY" == order_side else OrderSide.SELL
+    return {"BUY": OrderSide.BUY, "SELL": OrderSide.SELL}[order_side]
 
 
 def order_type_decoder(order_type: str) -> int:
-    return OrderType.LIMIT if "LIMIT" == order_type else OrderType.MARKET
+    return {"LIMIT": OrderType.LIMIT, "MARKET": OrderType.MARKET}[order_type]
 
 
 def order_status_decoder(order_status: str) -> int:
@@ -23,8 +23,9 @@ def order_status_decoder(order_status: str) -> int:
         return OrderStatus.PARTIALLY_FILLED
     elif "FILLED" == order_status:
         return OrderStatus.FILLED
-    else:
+    elif order_status in ("CANCELED", "EXPIRED", "EXPIRED_IN_MATCH"):
         return OrderStatus.CANCELED
+    raise ValueError("Unknown order status")
 
 
 def position_side_decoder(position_side: str) -> int:
